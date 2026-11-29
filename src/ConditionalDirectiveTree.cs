@@ -1,18 +1,18 @@
 // Licensed under the MIT License
 // https://github.com/sator-imaging/DotnetTool-StaticImport
 
-using Microsoft.CodeAnalysis;
-using Microsoft.CodeAnalysis.CSharp;
-using Microsoft.CodeAnalysis.CSharp.Syntax;
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
-using System.Diagnostics.CodeAnalysis;
 using System.Runtime.InteropServices;
+using Microsoft.CodeAnalysis;
+using Microsoft.CodeAnalysis.CSharp;
+using Microsoft.CodeAnalysis.CSharp.Syntax;
 using SatorImaging.DotnetTool.StaticImport.Core;
-using Console = SatorImaging.DotnetTool.StaticImport.Core.Console;
 
 namespace SatorImaging.DotnetTool.StaticImport;
+
+#pragma warning disable CA1051  // Do not declare visible instance fields
 
 /// <summary>
 /// Parses conditional compilation directives and builds their symbol combinations.
@@ -45,23 +45,18 @@ public static class ConditionalDirectiveTree
         public override string ToString()
         {
             if (Parent == null)
+            {
                 return "[ROOT]";
+            }
 
-            if (Symbols.Count == 0)
-                return "[EMPTY]";
-
-            return $"{string.Join(",", Symbols)} --> {Parent}";
+            return Symbols.Count == 0 ? "[EMPTY]" : $"{string.Join(",", Symbols)} --> {Parent}";
         }
 
         /// <summary>
         /// Builds all non-empty symbol combinations represented by this root node.
         /// </summary>
-        /// <exception cref="InvalidOperationException">This node is not the root.</exception>
-        public List<List<string>> ToSymbolCombinations()
+        public HashSet<SymbolCombo> ToSymbolCombinations()
         {
-            if (Parent != null)
-                throw new InvalidOperationException("node is not root: " + this);
-
             return BuildSymbolCombinations(this);
         }
     }
@@ -77,17 +72,25 @@ public static class ConditionalDirectiveTree
         var root = tree.GetRoot();
 
         var rootNode = new Node();
-        var parentStack = new Stack<Node>();
+        var parentStack = new Stack<Node>(capacity: 16);
 
         foreach (var trivia in root.DescendantTrivia())
         {
             if (trivia.GetStructure() is not DirectiveTriviaSyntax directiveStx)
-                continue;
-
-            if (directiveStx.Kind() is SyntaxKind.IfDirectiveTrivia or SyntaxKind.ElifDirectiveTrivia)
             {
-                if (directiveStx is ConditionalDirectiveTriviaSyntax conditionalStx &&
-                    !conditionalStx.ConditionValue)
+                continue;
+            }
+
+            if (
+                directiveStx.Kind()
+                is SyntaxKind.IfDirectiveTrivia
+                    or SyntaxKind.ElifDirectiveTrivia
+            )
+            {
+                if (
+                    directiveStx is ConditionalDirectiveTriviaSyntax conditionalStx
+                    && !conditionalStx.ConditionValue
+                )
                 {
                     var hasIdentifier = false;
                     foreach (var syntax in directiveStx.DescendantNodesAndSelf())
@@ -95,29 +98,32 @@ public static class ConditionalDirectiveTree
                         if (syntax is IdentifierNameSyntax)
                         {
                             hasIdentifier = true;
+
                             break;
                         }
                     }
 
                     if (!hasIdentifier)
                     {
-                        throw new Exception("There is a preprocessor directive which will have never been met: " + directiveStx);
+                        throw new FormatException(
+                            "There is a preprocessor directive which will have never been met: "
+                                + directiveStx
+                        );
                     }
                 }
 
                 if (directiveStx.IsKind(SyntaxKind.ElifDirectiveTrivia))
                 {
-                    exitCurrentParent(parentStack);
+                    exit_current_parent(parentStack);
                 }
 
                 var parent = (parentStack.Count > 0) ? parentStack.Peek() : rootNode;
 
-                Console.WriteDebugOnlyLine($"{(directiveStx.IsKind(SyntaxKind.IfDirectiveTrivia) ? "IF:" : "ELIF:"),-7}{directiveStx} (parent: {parent})");
+                Logger.Debug(
+                    $"{(directiveStx.IsKind(SyntaxKind.IfDirectiveTrivia) ? "IF:" : "ELIF:"), -7}{directiveStx} (parent: {parent})"
+                );
 
-                var node = new Node()
-                {
-                    Parent = parent,
-                };
+                var node = new Node() { Parent = parent };
 
                 foreach (var syntax in directiveStx.DescendantNodesAndSelf())
                 {
@@ -129,7 +135,7 @@ public static class ConditionalDirectiveTree
 
                 if (node.Symbols.Count == 0)
                 {
-                    Console.WriteWarning($"symbol not found: " + directiveStx);
+                    Logger.Warning($"symbol not found: " + directiveStx);
                 }
 
                 parent.Children.Add(node);
@@ -138,156 +144,138 @@ public static class ConditionalDirectiveTree
             }
             else if (directiveStx.IsKind(SyntaxKind.EndIfDirectiveTrivia))
             {
-                Console.WriteDebugOnlyLine("ENDIF: " + directiveStx.ToString());
+                Logger.Debug("ENDIF: " + directiveStx.ToString());
 
-                exitCurrentParent(parentStack);
+                exit_current_parent(parentStack);
             }
 
-            //nest
-            static void exitCurrentParent(Stack<Node> stack)
+            static void exit_current_parent(Stack<Node> stack)
             {
                 if (!stack.TryPop(out _))
+                {
                     throw new FormatException("#if/#elif and #endif pair is not correct");
+                }
             }
         }
 
         return rootNode;
     }
 
-    static List<List<string>> BuildSymbolCombinations(Node rootNode)
+    // based on the array size limit
+    /// <inheritdoc/>
+    public const int MaxSymbolsPerCombo = (sizeof(int) * 8) - 1; // max array size is about int.MaxValue
+
+    private static HashSet<SymbolCombo> BuildSymbolCombinations(Node rootNode)
     {
-        // NOTE: always insert an empty as the first item!!
-        var result = new List<List<string>>(collection: [[]]);
-        var combinations = new HashSet<List<string>>(UnorderedListStringComparer.Default)
+        var combinations = new HashSet<SymbolCombo>(capacity: 64)
         {
-            result[0],
+            new(""), // NOTE: always insert an empty combo
         };
 
-        visit(rootNode, result, combinations);
+        visit(rootNode, combinations, cache_symbolList: new(capacity: MaxSymbolsPerCombo));
 
-        Debug.Assert(result[0].Count == 0);
-        Debug.Assert(System.Linq.Enumerable.All(System.Linq.Enumerable.Skip(result, 1), x => x.Count != 0));
-        Debug.Assert(result.Count == System.Linq.Enumerable.Count(System.Linq.Enumerable.Distinct(result, UnorderedListStringComparer.Default)));
+        Debug.Assert(
+            System.Linq.Enumerable.Count(combinations, static x => x.Count == 0) == 1 /* Why: empty combo must be 1 */
+        );
 
-        return result;
-
+        return combinations;
 
         /* =====  impl  ===== */
 
-        static void visit(Node node, List<List<string>> result, HashSet<List<string>> combinations)
+        static void visit(
+            Node node,
+            HashSet<SymbolCombo> combinations,
+            List<string> cache_symbolList
+        )
         {
             // all possible symbol combinations can be built from tip node.
             if (node.Children.Count == 0)
             {
-                impl(node, result, combinations);
+                update(node, combinations, cache_symbolList);
+
                 return;
             }
+
             foreach (var child in node.Children)
             {
-                visit(child, result, combinations);
+                visit(child, combinations, cache_symbolList);
             }
         }
 
         // recall, max possible combinations of 8 elements is 256.
         // that is the same as combinations of bit flags, 0b_0000_0000 to 0b_1111_1111.
-        // --> treat element index as bit position to build all possible combinations.
-        static void impl(Node tipNode, List<List<string>> result, HashSet<List<string>> combinations)
+        // --> treat element index as bit index to build all possible combinations.
+        static void update(
+            Node tipNode,
+            HashSet<SymbolCombo> combinations,
+            List<string> cache_symbolList
+        )
         {
-            const int BitMask = 1;
-            var symbolList = new List<string>(SR.DefaultListCapacity);
             {
+                cache_symbolList.Clear();
+
                 var node = tipNode;
                 do
                 {
                     foreach (var symbol in node.Symbols)
                     {
-                        if (!symbolList.Contains(symbol))
+                        if (
+                            !string.IsNullOrWhiteSpace(symbol) && !cache_symbolList.Contains(symbol)
+                        )
                         {
-                            symbolList.Add(symbol);
+                            cache_symbolList.Add(symbol);
                         }
                     }
-                    node = node.Parent;
-                }
-                while (node != null);
+                } while ((node = node.Parent) != null);
+
+                Debug.Assert(
+                    System.Linq.Enumerable.All(cache_symbolList, static x => x.Length != 0)
+                );
             }
 
-            if (symbolList.Count == 0)
+            if (cache_symbolList.Count == 0)
             {
                 return;
             }
 
-            // cannot use sizeof(long) due to array size limit.
-            const int MAX_ITEMS = (sizeof(int) * 8) - 1;  // don't use sign bit. max array size is about int.MaxValue.
-
-            if (symbolList.Count > MAX_ITEMS)
+            if (
+                cache_symbolList.Count == 1 /* why: avoid allocating extra list */
+            )
             {
-                throw new IndexOutOfRangeException($"max preprocessor symbol count is '{MAX_ITEMS}'");
+                combinations.Add(new(cache_symbolList[0]));
+
+                return;
             }
 
-            var symbolsSpan = CollectionsMarshal.AsSpan(symbolList);
-
-            int comboCount = (int)Math.Pow(2, symbolsSpan.Length);
-            result.Capacity = result.Count + (comboCount - 1);
-
-            for (int i = 1; i < comboCount; i++)  // exclude 0
+            if (cache_symbolList.Count > MaxSymbolsPerCombo)
             {
-                var list = new List<string>(symbolsSpan.Length);
+                throw new NotSupportedException(
+                    $"max number of preprocessor symbols per combo is '{MaxSymbolsPerCombo}'"
+                );
+            }
 
-                for (int bitPosition = 0; bitPosition < symbolsSpan.Length; bitPosition++)
+            ReadOnlySpan<string> symbolsCache = CollectionsMarshal.AsSpan(cache_symbolList);
+            int symbolsLength = symbolsCache.Length;
+
+            int totalComboCount = (int)Math.Pow(2, symbolsLength);
+
+            // NOTE: exclude 0 because empty combo is added already
+            for (int comboIndex = 1; comboIndex < totalComboCount; comboIndex++)
+            {
+                var combo = new List<string>(capacity: symbolsLength);
+
+                for (int bitIndex = 0; bitIndex < symbolsCache.Length; bitIndex++)
                 {
-                    if (((i >> bitPosition) & BitMask) != 0)
+                    if (((comboIndex >> bitIndex) & 1) != 0)
                     {
-                        list.Add(symbolsSpan[bitPosition]);
+                        combo.Add(symbolsCache[bitIndex]);
                     }
                 }
 
-                if (combinations.Add(list))
-                {
-                    result.Add(list);
-                }
+                Debug.Assert(combo.Count > 0);
+
+                combinations.Add(new(ref combo));
             }
-        }
-    }
-
-    sealed class UnorderedListStringComparer : IEqualityComparer<List<string>>
-    {
-        public static readonly UnorderedListStringComparer Default = new();
-
-        private UnorderedListStringComparer() { }
-
-        public int GetHashCode([DisallowNull] List<string> obj)
-        {
-            int hashCode = 0;
-            foreach (var item in obj)
-            {
-                hashCode += item.Length;
-            }
-            return hashCode;
-        }
-
-        public bool Equals(List<string>? left, List<string>? right)
-        {
-            if (left == null || right == null)
-            {
-                return (left == right);
-            }
-
-            if (left.Count != right.Count)
-            {
-                return false;
-            }
-
-            for (int i = 0, count = left.Count; i < count; i++) //perf
-            {
-                var item = left[i];
-
-                if (!right.Contains(item))
-                {
-                    return false;
-                }
-            }
-
-            return true;
         }
     }
 }

@@ -6,7 +6,6 @@ using System.CommandLine;
 using System.Threading;
 using System.Threading.Tasks;
 using SatorImaging.DotnetTool.StaticImport.Core;
-using Console = SatorImaging.DotnetTool.StaticImport.Core.Console;
 
 namespace SatorImaging.DotnetTool.StaticImport;
 
@@ -15,32 +14,31 @@ namespace SatorImaging.DotnetTool.StaticImport;
 /// </summary>
 public class App
 {
-    static async Task<int> Main(string[] args)
+    private static async Task<int> Main(string[] args)
     {
         int result = SR.Result.ErrorUncategorized;
 
         try
         {
             var cmd = GetRootCommand();
-            var options = cmd.Parse(args, new CommandLineConfiguration(cmd)
-            {
-                EnablePosixBundling = true,
-            });
+            var options = cmd.Parse(args, new ParserConfiguration() { EnablePosixBundling = true });
 
             return await options.InvokeAsync();
         }
         catch (Exception error)
         {
-            Console.WriteError($"An error occurred: {error.Message}");
+            Logger.Error($"An error occurred: {error.Message}");
         }
 
         return result;
     }
 
-
     /*  command line args  ================================================================ */
 
-    static readonly Option<string[]> opt_inputFilePaths = new("-i", aliases: new[] { "--input-files" })
+    private static readonly Option<string[]> opt_inputFilePaths = new(
+        "-i",
+        aliases: new[] { "--input-files" }
+    )
     {
         Description = $"""
             Input file paths or urls ({SR.HttpsSchemeFull}... or {SR.GitHubSchemeFull}user@repo/<REF>/path/to/file.ext)
@@ -51,7 +49,10 @@ public class App
         AllowMultipleArgumentsPerToken = true,
     };
 
-    static readonly Option<string> opt_outputPath = new("-o", aliases: new[] { "--output-path" })
+    private static readonly Option<string> opt_outputPath = new(
+        "-o",
+        aliases: new[] { "--output-path" }
+    )
     {
         Description = """
             Output folder or file path
@@ -59,12 +60,18 @@ public class App
             """,
     };
 
-    static readonly Option<string> opt_outputFilePrefix = new("-op", aliases: new[] { "--output-prefix" })
+    private static readonly Option<string> opt_outputFilePrefix = new(
+        "-op",
+        aliases: new[] { "--output-prefix" }
+    )
     {
         Description = "Output file prefix used when output path is set to folder",
     };
 
-    static readonly Option<bool> opt_forceOverwrite = new("-f", aliases: new[] { "--force-overwrite" })
+    private static readonly Option<bool> opt_forceOverwrite = new(
+        "-f",
+        aliases: new[] { "--force-overwrite" }
+    )
     {
         Description = """
             Overwrite file without confirmation
@@ -72,7 +79,7 @@ public class App
             """,
     };
 
-    static readonly Option<string> opt_namespace = new("--namespace")
+    private static readonly Option<string> opt_namespace = new("--namespace")
     {
         Description = """
             [C#] Change namespace
@@ -80,28 +87,30 @@ public class App
             """,
     };
 
-    static readonly Option<bool> opt_internal = new("--internal")
+    private static readonly Option<bool> opt_internal = new("--internal")
     {
         Description = "[C#] Change type visibility to `internal`",
     };
 
-    static readonly Option<int> opt_timeout = new("--timeout")
+    private static readonly Option<int> opt_timeout = new("--timeout")
     {
         Description = "Network timeout (milliseconds)",
     };
 
-    static readonly Option<bool> opt_silent = new("--silent")
+    private static readonly Option<bool> opt_silent = new("--silent")
     {
         Description = "Suppress verbose logging",
     };
 
     /* =====  don't forget to update!  ===== */
 
-    static RootCommand GetRootCommand()
+    private static RootCommand GetRootCommand()
     {
-        var cmd = new RootCommand("""
+        var cmd = new RootCommand(
+            """
             Migrate file(s) from another project, github or public website
-            """);
+            """
+        );
 
         int i = 0;
 
@@ -115,41 +124,44 @@ public class App
         cmd.Options.Insert(i++, opt_timeout);
         cmd.Options.Insert(i++, opt_silent);
 
-        cmd.SetAction((options, ct) => RunAsync(options, ct).AsTask());
+        cmd.SetAction(static (options, ct) => RunAsync(options, ct).AsTask());
 
         return cmd;
     }
 
-
     /* =====  impl  ===== */
 
-    static ValueTask<int> RunAsync(ParseResult options, CancellationToken ct = default)
+    private static ValueTask<int> RunAsync(ParseResult options, CancellationToken ct = default)
     {
         GitHubFileProvider.Instance.Initialize();
 
         var inputFilePaths = options.GetRequiredValue(opt_inputFilePaths);
         if (inputFilePaths.Length == 0)
         {
-            Console.WriteError("no input file path or url");
+            Logger.Error("no input file path or url");
+
             return new(SR.Result.ErrorUncategorized);
         }
+
         foreach (var input in inputFilePaths)
         {
             if (string.IsNullOrWhiteSpace(input))
             {
-                Console.WriteError($"Empty input file path or url is found");
+                Logger.Error($"Empty input file path or url is found");
+
                 return new(SR.Result.ErrorUncategorized);
             }
 
             // won't support file url scheme
             if (input.StartsWith(SR.FileSchemeFull, StringComparison.OrdinalIgnoreCase))
             {
-                Console.WriteError($"Url scheme '{SR.FileSchemeFull}' won't be supported: {input}");
+                Logger.Error($"Url scheme '{SR.FileSchemeFull}' won't be supported: {input}");
+
                 return new(SR.Result.ErrorUncategorized);
             }
         }
 
-        Console.IsSilentMode = options.GetValue(opt_silent);
+        Logger.IsSilentMode = options.GetValue(opt_silent);
 
         int timeout = options.GetValue(opt_timeout);
         if (timeout <= 0)
@@ -157,12 +169,12 @@ public class App
             // value is 0 if flag is omitted.
             if (timeout != 0)
             {
-                Console.WriteWarning($"invalid timeout is ignored: {timeout}");
+                Logger.Warning($"invalid timeout is ignored: {timeout}");
             }
         }
         else
         {
-            HttpClient.Timeout = TimeSpan.FromMilliseconds(timeout);
+            HttpAppClient.Timeout = TimeSpan.FromMilliseconds(timeout);
         }
 
         var outputPath = options.GetValue(opt_outputPath);
@@ -191,6 +203,6 @@ public class App
             forceOverwrite: options.GetValue(opt_forceOverwrite),
             makeTypeInternal: options.GetValue(opt_internal),
             ct
-            );
+        );
     }
 }

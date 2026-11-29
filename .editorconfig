@@ -1,3 +1,0 @@
-[*.cs]
-
-dotnet_diagnostic.CA2016.severity = warning  # Forward the CancellationToken parameter to methods that take one

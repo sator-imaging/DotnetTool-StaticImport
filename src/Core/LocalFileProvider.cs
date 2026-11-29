@@ -6,40 +6,38 @@ using System.IO;
 using System.Threading;
 using System.Threading.Tasks;
 
-namespace SatorImaging.DotnetTool.StaticImport.Core
+namespace SatorImaging.DotnetTool.StaticImport.Core;
+
+internal class LocalFileProvider : IFileProvider
 {
-    internal class LocalFileProvider : IFileProvider
+    public static LocalFileProvider Instance { get; } = new();
+
+    private LocalFileProvider() { }
+
+    public ValueTask<DateTimeOffset?> TryGetLastModifiedDateAsync(
+        string uri,
+        CancellationToken ct = default
+    )
     {
-        public static LocalFileProvider Instance { get; } = new();
+        return File.Exists(uri)
+            ? new ValueTask<DateTimeOffset?>(new DateTimeOffset(File.GetLastWriteTimeUtc(uri)))
+            : new ValueTask<DateTimeOffset?>(result: null);
+    }
 
-        private LocalFileProvider() { }
+    public async ValueTask<byte[]?> TryGetContentAsync(string uri, CancellationToken ct = default)
+    {
+        return File.Exists(uri) ? await File.ReadAllBytesAsync(uri, ct) : null;
+    }
 
-        public ValueTask<DateTimeOffset?> TryGetLastModifiedDateAsync(string uri, CancellationToken ct = default)
+    public string GetOutputFilePath(Uri uri, string outputDirOrFilePath, string? outputFilePrefix)
+    {
+        if (!Directory.Exists(outputDirOrFilePath))
         {
-            if (File.Exists(uri))
-            {
-                return new ValueTask<DateTimeOffset?>(new DateTimeOffset(File.GetLastWriteTimeUtc(uri)));
-            }
-            return new ValueTask<DateTimeOffset?>(result: null);
+            return outputDirOrFilePath;
         }
 
-        public async ValueTask<byte[]?> TryGetContentAsync(string uri, CancellationToken ct = default)
-        {
-            if (File.Exists(uri))
-            {
-                return await File.ReadAllBytesAsync(uri, ct);
-            }
-            return null;
-        }
+        string fileName = Path.GetFileName(uri.LocalPath);
 
-        public string GetOutputFilePath(Uri uri, string outputDirOrFilePath, string? outputFilePrefix)
-        {
-            if (!Directory.Exists(outputDirOrFilePath))
-            {
-                return outputDirOrFilePath;
-            }
-            string fileName = Path.GetFileName(uri.LocalPath);
-            return Path.Combine(outputDirOrFilePath, (outputFilePrefix + fileName));
-        }
+        return Path.Combine(outputDirOrFilePath, (outputFilePrefix + fileName));
     }
 }
