@@ -1,0 +1,64 @@
+<Project>
+
+  <PropertyGroup Label="NuGetSettings">
+    <NuGetPackageVersion>2.0.3</NuGetPackageVersion>
+    <ToolCommandName>static-import</ToolCommandName>
+    <NuGetPackageID>$(MSBuildProjectName)</NuGetPackageID>
+    <NuGetPackageID Condition=" '$(PackAsCommandName)' == '' ">$(ToolCommandName)</NuGetPackageID>
+
+    <NuGetPackageTitle>$(NuGetPackageID)</NuGetPackageTitle>
+    <NuGetPackageProduct>$(NuGetPackageTitle)</NuGetPackageProduct>
+    <NuGetPackageOwner>Sator Imaging</NuGetPackageOwner>
+    <NuGetPackageCompany>$(NuGetPackageOwner)</NuGetPackageCompany>
+    <NuGetPackageCopyright>(c) 2025-2026 $(NuGetPackageOwner)</NuGetPackageCopyright>
+
+    <NuGetPackageDescription>
+      `static-import` is a dotnet cli tool to migrate file(s) from another project, github or public website.
+    </NuGetPackageDescription>
+    <NuGetPackageTags>
+      dotnet, tool, static, import, static-import, migrate, C#, github
+    </NuGetPackageTags>
+    <NuGetPackageWebsite>https://x.com/sator_imaging</NuGetPackageWebsite>
+    <NuGetPackageRepository>https://github.com/sator-imaging/DotnetTool-StaticImport</NuGetPackageRepository>
+    <NuGetPackageReleaseNote>https://github.com/sator-imaging/DotnetTool-StaticImport</NuGetPackageReleaseNote>
+    <NuGetPackageLicenseUrl>https://github.com/sator-imaging/DotnetTool-StaticImport/blob/main/LICENSE.md</NuGetPackageLicenseUrl>
+    <NuGetPackageIconUrl>https://github.com/sator-imaging/DotnetTool-StaticImport/raw/main/assets/icon-128px.png</NuGetPackageIconUrl>
+    <NuGetPackageLicenseSPDX>MIT</NuGetPackageLicenseSPDX>
+    <PackageRequireLicenseAcceptance>true</PackageRequireLicenseAcceptance>
+  </PropertyGroup>
+
+  <!--
+        NOTE: optional resources must be referenced from .csproj file
+  -->
+  <ItemGroup Condition=" '$(Configuration)' == 'Release' ">
+    <None Pack="true" PackagePath="/" Include="../README.md" />
+    <None Pack="true" PackagePath="/" Include="../LICENSE.md" />
+    <None Pack="true" PackagePath="/" Include="../icon-128px.png" />
+  </ItemGroup>
+
+  <!--
+        NOTE: the following settings are resolved based on the above settings
+  -->
+  <PropertyGroup Condition=" !$(MSBuildProjectName.Contains('.Test')) ">
+    <PackageIcon>icon-128px.png</PackageIcon>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <AssemblyVersion>$(NuGetPackageVersion.Split('-')[0]).0</AssemblyVersion>
+    <FileVersion>$(NuGetPackageVersion.Split('-')[0]).0</FileVersion>
+    <PackageVersion>$(NuGetPackageVersion)</PackageVersion>
+    <Version>$(NuGetPackageVersion)</Version>
+    <AssemblyName>$(NuGetPackageID)</AssemblyName>
+    <PackageId>$(NuGetPackageID)</PackageId>
+    <Title>$(NuGetPackageTitle)</Title>
+    <Product>$(NuGetPackageProduct)</Product>
+    <Authors>$(NuGetPackageOwner)</Authors>
+    <Company>$(NuGetPackageCompany)</Company>
+    <Copyright>$(NuGetPackageCopyright)</Copyright>
+    <PackageLicenseExpression>$(NuGetPackageLicenseSPDX)</PackageLicenseExpression>
+    <Description>$(NuGetPackageDescription)</Description>
+    <PackageTags>$(NuGetPackageTags)</PackageTags>
+    <PackageProjectUrl>$(NuGetPackageWebsite)</PackageProjectUrl>
+    <RepositoryUrl>$(NuGetPackageRepository)</RepositoryUrl>
+    <PackageReleaseNotes>$(NuGetPackageReleaseNote)</PackageReleaseNotes>
+  </PropertyGroup>
+
+</Project>

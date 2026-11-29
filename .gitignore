@@ -1,4 +1,4 @@
-﻿/*
+/*
 .*
 bin
 obj
@@ -9,7 +9,7 @@ obj
 
 !.gitignore
 !.editorconfig
-!Directory.Build.*
+!Directory.*.*
 !*.slnx
 !icon*.png
 

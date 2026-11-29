@@ -1,7 +1,4 @@
 <Solution>
-  <Folder Name="/Solution Items/">
-    <File Path=".editorconfig" />
-  </Folder>
   <Project Path="src/SatorImaging.DotnetTool.StaticImport.csproj" />
   <Project Path="tests/SatorImaging.DotnetTool.StaticImport.Tests.csproj" />
 </Solution>

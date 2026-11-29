@@ -40,7 +40,7 @@ jobs:
     strategy:
       matrix:
         dotnet-version: [ '11.x.x' ]
-        pack-as-tool: [ 'true', '' ]
+        pack-as-tool: [ '', 'false' ]
 
     steps:
     - uses: actions/checkout@v4

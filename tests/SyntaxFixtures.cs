@@ -28,7 +28,7 @@
 
 #if DEBUG == true && NET == true
 
-namespace SatorImaging.DotnetTool.StaticImport.Core
+namespace SatorImaging.DotnetTool.StaticImport.Fixtures
 {
     namespace NestedNamespaceMustBeUntouched
     {
@@ -38,15 +38,23 @@ namespace SatorImaging.DotnetTool.StaticImport.Core
         }
 
         public abstract partial class AbstractPartialClass { }
+
         public abstract class AbstractClass { }
+
         public partial class PartialClass { }
+
         public static class StaticClass { }
+
         public sealed class SealedClass { }
+
         public sealed partial class SealedPartialClass { }
 
         public struct Struct { }
+
         public partial struct PartialStruct { }
+
         public readonly struct ReadOnlyStruct { }
+
         public readonly partial struct ReadOnlyPartialStruct { }
     }
 }
@@ -89,28 +97,38 @@ namespace DeepNestNamespace
 
 #if !NET == false
 
-namespace SatorImaging.DotnetTool.StaticImport.Core
+namespace SatorImaging.DotnetTool.StaticImport.Fixtures
 {
     namespace OtherNestedNamespace
     {
         public interface ISomething { }
 
+#pragma warning disable PRA001 // Missing pragma warning justification
 #pragma warning disable IDE0079
 #pragma warning disable SMA0026 // Enum Obfuscation
+#pragma warning disable CA1711  // Identifiers should not have incorrect suffix
         public enum TheEnum
+#pragma warning restore CA1711
         {
             Default,
             Value,
         }
 #pragma warning restore SMA0026 // Enum Obfuscation
 #pragma warning restore IDE0079
+#pragma warning restore PRA001 // Missing pragma warning justification
 
         public partial record PartialRecord { }
+
         public sealed record SealedRecord { }
+
         public record Record { }
+
         public record struct RecordStruct { }
+
         public partial record struct PartialRecordStruct { }
+
         public readonly record struct ReadOnlyRecordStruct { }
+
         public readonly partial record struct ReadOnlyPartialRecordStruct { }
     }
 }

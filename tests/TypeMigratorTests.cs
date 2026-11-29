@@ -1,107 +1,120 @@
 // Licensed under the MIT License
 // https://github.com/sator-imaging/DotnetTool-StaticImport
 
-using Microsoft.CodeAnalysis.CSharp;
-using System.Diagnostics;
 using System.Text;
+using Microsoft.CodeAnalysis.CSharp;
+using SatorImaging.DotnetTool.StaticImport.Core;
 
-namespace SatorImaging.DotnetTool.StaticImport.Core
+namespace SatorImaging.DotnetTool.StaticImport.Tests;
+
+public class TypeMigratorTests
 {
-    public class TypeMigratorTests
+    [Test]
+    public void TypeMigratorTest()
     {
-        [Test]
-        public void TypeMigratorTest()
-        {
-            var sourceCode = """
-                namespace Foo.Bar.Baz
+        var sourceCode = """
+            namespace Foo.Bar.Baz
+            {
+                namespace Untouched
                 {
-                    namespace Untouched
+                    public class MyClass
                     {
-                        public class MyClass
-                        {
-                            public enum UntouchedEnum { }
-                            public struct UntouchedStruct { }
-                            public record UntouchedRecord { }
-                            public interface IUntouched { }
-                        }
+                        public enum UntouchedEnum { }
+                        public struct UntouchedStruct { }
+                        public record UntouchedRecord { }
+                        public interface IUntouched { }
                     }
                 }
-                """;
-            var sourceCodeBytes = Encoding.UTF8.GetBytes(sourceCode);
+            }
+            """;
 
-            _ = new TypeMigrator(null, false).Transform(sourceCodeBytes);
-            _ = new TypeMigrator(null, true).Transform(sourceCodeBytes);
-            _ = new TypeMigrator("ReplacedNamespace", false).Transform(sourceCodeBytes);
-            _ = new TypeMigrator("PrefixMode.", true).Transform(sourceCodeBytes);
-        }
+        var sourceCodeBytes = Encoding.UTF8.GetBytes(sourceCode);
 
-        [Test]
-        public void RewriterTest()
-        {
-            var nestedNamespaces = """
-                namespace Root.Name.Space
+        _ = new TypeMigrator(newNamespace: null, makeTypeInternal: false).Transform(
+            sourceCodeBytes
+        );
+
+        _ = new TypeMigrator(newNamespace: null, makeTypeInternal: true).Transform(sourceCodeBytes);
+        _ = new TypeMigrator("ReplacedNamespace", makeTypeInternal: false).Transform(
+            sourceCodeBytes
+        );
+
+        _ = new TypeMigrator("PrefixMode.", makeTypeInternal: true).Transform(sourceCodeBytes);
+    }
+
+    [Test]
+    public async Task RewriterTest()
+    {
+        var nestedNamespaces = """
+            namespace Root.Name.Space
+            {
+                namespace NestedNS
                 {
-                    namespace NestedNS
-                    {
-                        namespace DeepNestNS { }
-                    }
+                    namespace DeepNestNS { }
                 }
-                """;
+            }
+            """;
 
-            var root = CSharpSyntaxTree.ParseText(nestedNamespaces).GetRoot();
+        var root = CSharpSyntaxTree.ParseText(nestedNamespaces).GetRoot();
 
-            var ns = new TypeMigrator.NamespaceRewriter("REP");
-            ns.Visit(root);
-            Debug.Assert(ns.ChangeLog.Count == 1);
-            Debug.Assert(ns.ChangeLog[0].from == "Root.Name.Space");
-            Debug.Assert(ns.ChangeLog[0].to == "REP");
+        var ns = new TypeMigrator.NamespaceRewriter("REP");
 
-            ns = new TypeMigrator.NamespaceRewriter("PREFIX.");
-            ns.Visit(root);
-            Debug.Assert(ns.ChangeLog.Count == 1);
-            Debug.Assert(ns.ChangeLog[0].from == "Root.Name.Space");
-            Debug.Assert(ns.ChangeLog[0].to == "PREFIX.Root.Name.Space");
+        ns.Visit(root);
 
-            var fileScopedNsWithTypes = """
-                namespace File.Scoped;
+        await Assert.That(ns.ChangeLog.Count).IsEqualTo(1);
+        await Assert.That(ns.ChangeLog[0].from).IsEqualTo("Root.Name.Space");
+        await Assert.That(ns.ChangeLog[0].to).IsEqualTo("REP");
 
-                public class Root
+        ns = new TypeMigrator.NamespaceRewriter("PREFIX.");
+
+        ns.Visit(root);
+        await Assert.That(ns.ChangeLog.Count).IsEqualTo(1);
+        await Assert.That(ns.ChangeLog[0].from).IsEqualTo("Root.Name.Space");
+        await Assert.That(ns.ChangeLog[0].to).IsEqualTo("PREFIX.Root.Name.Space");
+
+        var fileScopedNsWithTypes = """
+            namespace File.Scoped;
+
+            public class Root
+            {
+                public class Nested
                 {
-                    public class Nested
-                    {
-                        public class DeepNest { }
-                    }
+                    public class DeepNest { }
                 }
-                public record RootRecord { }
-                public struct RootStruct { }
-                public interface IRoot { }
-                public enum ERoot { }
-                """;
+            }
+            public record RootRecord { }
+            public struct RootStruct { }
+            public interface IRoot { }
+            public enum ERoot { }
+            """;
 
-            root = CSharpSyntaxTree.ParseText(fileScopedNsWithTypes).GetRoot();
+        root = CSharpSyntaxTree.ParseText(fileScopedNsWithTypes).GetRoot();
 
-            ns = new TypeMigrator.NamespaceRewriter("REP");
-            ns.Visit(root);
-            Debug.Assert(ns.ChangeLog.Count == 1);
-            Debug.Assert(ns.ChangeLog[0].from == "File.Scoped");
-            Debug.Assert(ns.ChangeLog[0].to == "REP");
+        ns = new TypeMigrator.NamespaceRewriter("REP");
 
-            ns = new TypeMigrator.NamespaceRewriter("PREFIX.");
-            ns.Visit(root);
-            Debug.Assert(ns.ChangeLog.Count == 1);
-            Debug.Assert(ns.ChangeLog[0].from == "File.Scoped");
-            Debug.Assert(ns.ChangeLog[0].to == "PREFIX.File.Scoped");
+        ns.Visit(root);
+        await Assert.That(ns.ChangeLog.Count).IsEqualTo(1);
+        await Assert.That(ns.ChangeLog[0].from).IsEqualTo("File.Scoped");
+        await Assert.That(ns.ChangeLog[0].to).IsEqualTo("REP");
 
-            var modifier = new TypeMigrator.TypeModifierRewriter(SyntaxKind.PublicKeyword, SyntaxKind.InternalKeyword);
-            modifier.Visit(root);
-            Debug.Assert(modifier.ChangeLog.Count == 5);
-            Debug.Assert(modifier.ChangeLog[0] == "Root");
-            Debug.Assert(modifier.ChangeLog[1] == "RootRecord");
-            Debug.Assert(modifier.ChangeLog[2] == "RootStruct");
-            Debug.Assert(modifier.ChangeLog[3] == "IRoot");
-            Debug.Assert(modifier.ChangeLog[4] == "ERoot");
+        ns = new TypeMigrator.NamespaceRewriter("PREFIX.");
 
-            Console.WriteImportantLine("\ntype rewriter unit tests were done\n");
-        }
+        ns.Visit(root);
+        await Assert.That(ns.ChangeLog.Count).IsEqualTo(1);
+        await Assert.That(ns.ChangeLog[0].from).IsEqualTo("File.Scoped");
+        await Assert.That(ns.ChangeLog[0].to).IsEqualTo("PREFIX.File.Scoped");
+
+        var modifier = new TypeMigrator.TypeModifierRewriter(
+            SyntaxKind.PublicKeyword,
+            SyntaxKind.InternalKeyword
+        );
+
+        modifier.Visit(root);
+        await Assert.That(modifier.ChangeLog.Count).IsEqualTo(5);
+        await Assert.That(modifier.ChangeLog[0]).IsEqualTo("Root");
+        await Assert.That(modifier.ChangeLog[1]).IsEqualTo("RootRecord");
+        await Assert.That(modifier.ChangeLog[2]).IsEqualTo("RootStruct");
+        await Assert.That(modifier.ChangeLog[3]).IsEqualTo("IRoot");
+        await Assert.That(modifier.ChangeLog[4]).IsEqualTo("ERoot");
     }
 }

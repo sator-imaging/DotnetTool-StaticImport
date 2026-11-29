@@ -1,59 +1,75 @@
 // Licensed under the MIT License
 // https://github.com/sator-imaging/DotnetTool-StaticImport
 
-using System;
-using System.Diagnostics;
-using System.IO;
 using System.Text;
-using System.Threading;
-using System.Threading.Tasks;
+using SatorImaging.DotnetTool.StaticImport.Core;
 
-namespace SatorImaging.DotnetTool.StaticImport.Core
+namespace SatorImaging.DotnetTool.StaticImport.Tests;
+
+public class FileProviderTests
 {
-    public class FileProviderTests
+    // A dummy provider for a custom scheme
+    private class DummyProvider : IFileProvider
     {
-        // A dummy provider for a custom scheme
-        private class DummyProvider : IFileProvider
-        {
-            public ValueTask<byte[]?> TryGetContentAsync(string uri, CancellationToken ct = default) => new(Encoding.UTF8.GetBytes("dummy content"));
-            public ValueTask<DateTimeOffset?> TryGetLastModifiedDateAsync(string uri, CancellationToken ct = default) => new(DateTimeOffset.Now);
-            public string GetOutputFilePath(Uri uri, string outputDirOrFilePath, string? outputFilePrefix) => "dummy_path";
-        }
+        public ValueTask<byte[]?> TryGetContentAsync(string uri, CancellationToken ct = default) =>
+            new(Encoding.UTF8.GetBytes("dummy content"));
 
-        [Test]
-        public void FileProviderRegistrationTest()
-        {
-            AppCore.RegisterFileProvider("dummy", new DummyProvider());
-            Console.WriteImportantLine("\nFileProviderRegistrationTest was done\n");
-        }
+        public ValueTask<DateTimeOffset?> TryGetLastModifiedDateAsync(
+            string uri,
+            CancellationToken ct = default
+        ) => new(DateTimeOffset.Now);
 
-        [Test]
-        public void FileProviderTest()
+        public string GetOutputFilePath(
+            Uri uri,
+            string outputDirOrFilePath,
+            string? outputFilePrefix
+        ) => "dummy_path";
+    }
+
+    [Test]
+    public void FileProviderRegistrationTest()
+    {
+        AppCore.RegisterFileProvider("dummy", new DummyProvider());
+    }
+
+    [Test]
+    public async Task FileProviderTest()
+    {
+        // Create a dummy file for testing
+        string testFilePath = Path.GetTempFileName();
+
+        const string testFileContent = "Hello, World!";
+
+        File.WriteAllText(testFilePath, testFileContent);
+
+        try
         {
-            // Create a dummy file for testing
-            const string testFilePath = "test.txt";
-            const string testFileContent = "Hello, World!";
-            File.WriteAllText(testFilePath, testFileContent);
             var fileProvider = LocalFileProvider.Instance;
 
             // Test GetContent
-            var content = fileProvider.TryGetContentAsync(testFilePath).GetAwaiter().GetResult();
-            Debug.Assert(content != null);
-            Debug.Assert(Encoding.UTF8.GetString(content) == testFileContent);
+            var content = await fileProvider.TryGetContentAsync(testFilePath);
+
+            await Assert.That(content).IsNotNull();
+            await Assert.That(Encoding.UTF8.GetString(content)).IsEqualTo(testFileContent);
 
             // Test GetLastModifiedDate
-            var lastModified = fileProvider.TryGetLastModifiedDateAsync(testFilePath).GetAwaiter().GetResult();
-            Debug.Assert(lastModified != null);
+            var lastModified = await fileProvider.TryGetLastModifiedDateAsync(testFilePath);
+
+            await Assert.That(lastModified).IsNotNull();
 
             // Test non-existent file
             var nonExistentPath = "nonexistent.txt";
-            content = fileProvider.TryGetContentAsync(nonExistentPath).GetAwaiter().GetResult();
-            Debug.Assert(content == null);
-            lastModified = fileProvider.TryGetLastModifiedDateAsync(nonExistentPath).GetAwaiter().GetResult();
-            Debug.Assert(lastModified == null);
+            content = await fileProvider.TryGetContentAsync(nonExistentPath);
 
+            await Assert.That(content).IsNull();
+
+            lastModified = await fileProvider.TryGetLastModifiedDateAsync(nonExistentPath);
+
+            await Assert.That(lastModified).IsNull();
+        }
+        finally
+        {
             File.Delete(testFilePath);
-            Console.WriteImportantLine("\nFileProviderTest was done\n");
         }
     }
 }

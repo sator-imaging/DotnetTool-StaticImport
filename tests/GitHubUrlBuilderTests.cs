@@ -1,16 +1,17 @@
 // Licensed under the MIT License
 // https://github.com/sator-imaging/DotnetTool-StaticImport
 
-using System;
+using SatorImaging.DotnetTool.StaticImport.Core;
 
-namespace SatorImaging.DotnetTool.StaticImport.Core
+namespace SatorImaging.DotnetTool.StaticImport.Tests;
+
+public class GitHubUrlBuilderTests
 {
-    public class GitHubUrlBuilderTests
+    [Test]
+    public async Task GitHubUrlBuilderTest()
     {
-        [Test]
-        public void GitHubUrlBuilderTest()
-        {
-            foreach (var url in new string[]
+        foreach (
+            var url in new string[]
             {
                 "git",
                 "github",
@@ -26,25 +27,16 @@ namespace SatorImaging.DotnetTool.StaticImport.Core
                 "github:u@r/",
                 "github:u@r/b",
                 "github:u@r/b/",
-            })
-            {
-                try
-                {
-                    _ = GitHubFileProvider.ParseUrl(url);
-                }
-                catch (Exception error)
-                {
-                    Console.WriteLine($"Expected exception: {error.Message}");
-                    continue;
-                }
-
-                throw new Exception($"Expected exception has not thrown: {url}");
             }
-
-            var correctGitHubUrl = "github:u@r/b/f";
-            _ = GitHubFileProvider.ParseUrl(correctGitHubUrl);
-
-            Console.WriteLine($"Successfully parsed: {correctGitHubUrl}");
+        )
+        {
+            await Assert.That(() => GitHubFileProvider.ParseUrl(url)).Throws<ArgumentException>();
         }
+
+        var correctGitHubUrl = "github:u@r/b/f";
+
+        await Assert
+            .That(GitHubFileProvider.ParseUrl(correctGitHubUrl))
+            .IsEqualTo(("u", "r", "b", "f"));
     }
 }

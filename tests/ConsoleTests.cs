@@ -1,21 +1,27 @@
 // Licensed under the MIT License
 // https://github.com/sator-imaging/DotnetTool-StaticImport
 
-namespace SatorImaging.DotnetTool.StaticImport.Core
-{
-    public class ConsoleTests
-    {
-        [Test]
-        public void ReadKeyTest()
-        {
-            if (!Console.CanReadKey)
-            {
-                Console.WriteWarning("cannot read key. skipped.");
-                return;
-            }
+using SatorImaging.DotnetTool.StaticImport.Core;
 
-            var key = Console.ReadKey("ReadKey timeout test (1,000ms): ", 1000);
-            Console.WriteLine($"Modifiers: '{key.Modifiers}'  Key: '{key.Key}'  KeyChar: '{key.KeyChar}'");
+namespace SatorImaging.DotnetTool.StaticImport.Tests;
+
+public class ConsoleTests
+{
+    [Test]
+    public void ReadKeyTest()
+    {
+        if (!Logger.CanReadKey)
+        {
+            Logger.Warning("cannot read key. skipped.");
+
+            return;
         }
+
+        var key = Logger.ReadKey("ReadKey timeout test (1,000ms): ", timeoutMilliseconds: 1000);
+
+        Logger.Important(
+            // Allow enum conversion
+            $"Modifiers: '{key.Modifiers}'  Key: '{key.Key}'  KeyChar: '{key.KeyChar}'"
+        );
     }
 }
