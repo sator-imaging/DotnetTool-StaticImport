@@ -24,28 +24,40 @@ public readonly struct SymbolCombo : IEquatable<SymbolCombo>, IEnumerable<string
     public SymbolCombo(string symbol)
     {
         // keep empty state consistent with default ctor
-        if (string.IsNullOrWhiteSpace(symbol))
+        if (!string.IsNullOrWhiteSpace(symbol))
         {
-            return;
+            stringOrList = symbol;
+            hash = symbol.GetHashCode();
         }
-
-        stringOrList = symbol;
-        hash = symbol.GetHashCode();
     }
 
     /// <inheritdoc/>
     public SymbolCombo([DisallowNull] [MaybeNull] ref List<string> symbols)
     {
-        // keep empty state consistent with default ctor
         if (symbols.Count == 0)
         {
-            return;
+            // keep empty state consistent with default ctor
         }
+        else if (
+            symbols.Count == 1 /* why: take first item to make single combos equal */
+        )
+        {
+            var first = symbols[0];
 
-        stringOrList = symbols;
-        hash = ComputeSymbolsHash(symbols);
+            // keep empty state consistent with default ctor
+            if (!string.IsNullOrWhiteSpace(first))
+            {
+                stringOrList = first;
+                hash = first.GetHashCode();
+            }
+        }
+        else
+        {
+            stringOrList = symbols;
+            hash = ComputeSymbolsHash(symbols);
 
-        symbols = null; // don't allow keeping reference
+            symbols = null; // don't allow keeping reference
+        }
     }
 
     private static int ComputeSymbolsHash(List<string> symbols)
@@ -56,6 +68,11 @@ public readonly struct SymbolCombo : IEquatable<SymbolCombo>, IEnumerable<string
         int hash = 0;
         foreach (var symbol in symbols)
         {
+            if (string.IsNullOrWhiteSpace(symbol))
+            {
+                throw new ArgumentException("A symbol must not be empty or whitespace");
+            }
+
             hash ^= symbol.GetHashCode();
         }
 
@@ -79,7 +96,8 @@ public readonly struct SymbolCombo : IEquatable<SymbolCombo>, IEnumerable<string
             || other.stringOrList is not List<string> right
         )
         {
-            return this.stringOrList is string x && other.stringOrList is string y && x == y;
+            return (this.stringOrList is null && other.stringOrList is null)
+                || (this.stringOrList is string x && other.stringOrList is string y && x == y);
         }
         else
         {

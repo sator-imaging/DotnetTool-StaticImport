@@ -21,7 +21,7 @@ public class ConditionalDirectiveTreeTests
                     )
                     .ToSymbolCombinations()
             )
-            .IsEquivalentTo(
+            .SetEquals(
                 new HashSet<SymbolCombo>()
                 {
                     new("     "), // whitespace must be handled
@@ -45,7 +45,7 @@ public class ConditionalDirectiveTreeTests
                     )
                     .ToSymbolCombinations()
             )
-            .IsEquivalentTo(new HashSet<SymbolCombo>() { new(ref empty), new("DEBUG") });
+            .SetEquals(new HashSet<SymbolCombo>() { new(ref empty), new("DEBUG") });
 
         await Assert.That(empty).IsNotNull();
 
@@ -65,7 +65,7 @@ public class ConditionalDirectiveTreeTests
                     )
                     .ToSymbolCombinations()
             )
-            .IsEquivalentTo(
+            .SetEquals(
                 new HashSet<SymbolCombo>()
                 {
                     new(), // default ctor must work
