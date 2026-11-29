@@ -1,0 +1,142 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+
+  <!--
+  <Import Condition=" Exists('$(MSBuildThisFileDirectory)../Directory.Build.props') "
+                     Project="$(MSBuildThisFileDirectory)../Directory.Build.props"
+  />
+  -->
+
+  <!-- separate NuGet metadata to allow this file up to date without breaking it -->
+  <Import Condition=" Exists('$(MSBuildThisFileDirectory)Directory.Nupkg.props') "
+                     Project="$(MSBuildThisFileDirectory)Directory.Nupkg.props"
+  />
+
+  <PropertyGroup>
+    <Nullable>enable</Nullable>
+    <Feature>$(Feature);strict</Feature>
+    <Features>$(Features);strict</Features>
+
+    <InvariantGlobalization>true</InvariantGlobalization>
+  </PropertyGroup>
+
+  <PropertyGroup Condition=" '$(FileBasedProgram)' != 'true' ">
+    <ImplicitUsings>disable</ImplicitUsings>
+  </PropertyGroup>
+
+  <PropertyGroup Condition=" !$(MSBuildProjectName.Contains('.Test')) ">
+    <!-- include api comments (.xml) in nuget packages -->
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+  </PropertyGroup>
+
+  <PropertyGroup Condition=" '$(Configuration)' == 'Release' ">
+    <DebugType>none</DebugType>
+  </PropertyGroup>
+  
+  <PropertyGroup Condition=" '$(Configuration)' == 'Debug' ">
+    <CheckForOverflowUnderflow>true</CheckForOverflowUnderflow>
+  </PropertyGroup>
+  
+  <PropertyGroup Condition=" '$(CI)' == 'true' OR '$(TF_BUILD)' == 'True' "><!-- 'T'rue for Azure -->
+    <ContinuousIntegrationBuild>true</ContinuousIntegrationBuild>
+  </PropertyGroup>
+
+  <PropertyGroup Condition=" '$(Configuration)' == 'Debug' OR '$(ContinuousIntegrationBuild)' == 'true' ">
+    <DefineConstants>$(DefineConstants);DEBUG_OR_CI</DefineConstants>
+    <DEBUG_OR_CI>true</DEBUG_OR_CI>
+  </PropertyGroup>
+
+  <!-- Don't create LANG dir in bin/ folder -->
+  <PropertyGroup Condition=" '$(ContinuousIntegrationBuild)' != 'true' ">
+    <SatelliteResourceLanguages>en;en-US</SatelliteResourceLanguages>
+    <AvailableCultures>en</AvailableCultures>
+    <SupportedCultures>en</SupportedCultures>
+  </PropertyGroup>
+
+  <!-- nuget.org resolver -->
+  <PropertyGroup>
+    <RestoreProjectStyle>PackageReference</RestoreProjectStyle>
+  </PropertyGroup>
+
+  <!--
+    NOTE: Need to reload analyzer when changing version...
+          ex) Try remove nuget package from Visual Studio UI, delete .csproj files from Unity, etc.
+  -->
+
+  <!-- Meticulous Analyzer -->
+  <ItemGroup>
+    <PackageReference Include="SatorImaging.MeticulousAnalyzer" Version="*-*">
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>analyzers</IncludeAssets>
+    </PackageReference>
+  </ItemGroup>
+
+  <!-- Pragma Analyzer -->
+  <ItemGroup>
+    <PackageReference Include="SatorImaging.PragmaAnalyzer" Version="*-*">
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>analyzers</IncludeAssets>
+    </PackageReference>
+  </ItemGroup>
+
+  <!-- Collection Expression Killer -->
+  <!--
+  <ItemGroup Condition=" '$(Configuration)' == 'Debug' ">
+    <PackageReference Include="CollectionExpressionKiller" Version="*-*">
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>analyzers</IncludeAssets>
+    </PackageReference>
+  </ItemGroup>
+  -->
+
+  <!-- UnityAnalyzers -->
+  <ItemGroup Condition=" $(DefineConstants.IndexOf('UNITY_5_6_OR_NEWER')) != -1 ">
+    <PackageReference Include="SatorImaging.UnityAnalyzers" Version="*-*">
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>analyzers</IncludeAssets>
+    </PackageReference>
+  </ItemGroup>
+
+  <!-- .NET 5+ Analyzer -->
+  <PropertyGroup>
+    <EnableNETAnalyzers>true</EnableNETAnalyzers>
+    <!-- https://learn.microsoft.com/ja-jp/dotnet/core/project-sdk/msbuild-props#analysislevel -->
+    <AnalysisLevel>latest-Recommended</AnalysisLevel>
+    <AnalysisMode>AllEnabledByDefault</AnalysisMode>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.CodeAnalysis.NetAnalyzers" Version="*">
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>analyzers</IncludeAssets>
+    </PackageReference>
+  </ItemGroup>
+
+  <!-- ErrorProne.NET -->
+  <!--
+  <ItemGroup Condition=" '$(Configuration)' == 'Debug' ">
+    <PackageReference Include="ErrorProne.NET.CoreAnalyzers" Version="0.3.0-beta.0">
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>analyzers</IncludeAssets>
+    </PackageReference>
+    <PackageReference Include="ErrorProne.NET.Structs" Version="0.3.0-beta.0">
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>analyzers</IncludeAssets>
+    </PackageReference>
+  </ItemGroup>
+  -->
+
+  <!-- Banned API Analyzer -->
+  <!--
+  <ItemGroup Condition=" '$(Configuration)' == 'Debug' ">
+    <PackageReference Include="Microsoft.CodeAnalysis.BannedApiAnalyzers" Version="*">
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>analyzers</IncludeAssets>
+    </PackageReference>
+  -->
+  <!-- https://github.com/dotnet/roslyn-analyzers/blob/main/src/Microsoft.CodeAnalysis.BannedApiAnalyzers/BannedApiAnalyzers.Help.md -->
+  <!--
+    <AdditionalFiles Include="$(ProjectDir)BannedSymbols.txt" />
+  </ItemGroup>
+  -->
+
+</Project>
