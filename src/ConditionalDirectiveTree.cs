@@ -35,12 +35,12 @@ public static class ConditionalDirectiveTree
         public readonly List<Node> Children = new(capacity: 0); // 0 (cached) -> 4 -> 8
 
         /// <summary>
-        /// The preprocessor symbols associated with this node.
+        /// The symbol identifiers found in this node's <c>#if</c> or <c>#elif</c> condition.
         /// </summary>
         public readonly List<string> Symbols = new(capacity: 0); // 0 (cached) -> 4 -> 8
 
         /// <summary>
-        /// Returns a string representation of this node and its ancestors.
+        /// Returns a string representation of this node, including its ancestors when it has symbols.
         /// </summary>
         public override string ToString()
         {
@@ -53,7 +53,8 @@ public static class ConditionalDirectiveTree
         }
 
         /// <summary>
-        /// Builds all non-empty symbol combinations represented by this root node.
+        /// Returns the empty combination and all unique non-empty symbol subsets found along each
+        /// leaf node's ancestor chain.
         /// </summary>
         public HashSet<SymbolCombo> ToSymbolCombinations()
         {
@@ -62,10 +63,14 @@ public static class ConditionalDirectiveTree
     }
 
     /// <summary>
-    /// Parses conditional compilation directives from C# source code.
+    /// Parses <c>#if</c> and <c>#elif</c> conditional compilation directives from C# source code.
     /// </summary>
     /// <param name="sourceCode">The source code to parse.</param>
-    /// <returns>Root node of parsed conditional directive tree.</returns>
+    /// <returns>The root node of the parsed conditional directive tree.</returns>
+    /// <exception cref="FormatException">
+    /// An <c>#if</c> or <c>#elif</c> condition evaluates to false without an identifier, or an
+    /// <c>#elif</c> or <c>#endif</c> directive has no matching preceding <c>#if</c>.
+    /// </exception>
     public static Node Parse(string sourceCode)
     {
         var tree = CSharpSyntaxTree.ParseText(sourceCode);
@@ -162,7 +167,9 @@ public static class ConditionalDirectiveTree
     }
 
     // based on the array size limit
-    /// <inheritdoc/>
+    /// <summary>
+    /// Gets the upper bound used to validate the number of symbols per combination.
+    /// </summary>
     public const int MaxSymbolsPerCombo = (sizeof(int) * 8) - 1; // max array size is about int.MaxValue
 
     private static HashSet<SymbolCombo> BuildSymbolCombinations(Node rootNode)
