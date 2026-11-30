@@ -66,8 +66,11 @@ public readonly struct SymbolCombo : IEquatable<SymbolCombo>, IEnumerable<string
         //       it will be N, R and R, the same with chars taking from 'NET8_0_OR_GREATER'.
         //       to make better hash, just do simple without tricks and then cache the result.
         int hash = 0;
-        foreach (var symbol in symbols)
+
+        for (int i = 0, count = symbols.Count; i < count; i++)
         {
+            var symbol = symbols[i];
+
             if (string.IsNullOrWhiteSpace(symbol))
             {
                 throw new ArgumentException("A symbol must not be empty or whitespace");
