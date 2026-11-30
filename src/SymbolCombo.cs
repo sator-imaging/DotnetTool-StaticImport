@@ -10,7 +10,9 @@ using System.Runtime.InteropServices;
 
 namespace SatorImaging.DotnetTool.StaticImport;
 
-/// <inheritdoc/>
+/// <summary>
+/// Represents a combination of preprocessor symbols.
+/// </summary>
 [StructLayout(LayoutKind.Auto)]
 public readonly struct SymbolCombo : IEquatable<SymbolCombo>, IEnumerable<string>
 {
@@ -20,7 +22,12 @@ public readonly struct SymbolCombo : IEquatable<SymbolCombo>, IEnumerable<string
     /// <inheritdoc/>
     public override int GetHashCode() => hash;
 
-    /// <inheritdoc/>
+    /// <summary>
+    /// Creates a combination containing the specified symbol.
+    /// </summary>
+    /// <param name="symbol">
+    /// The symbol to include. An empty or whitespace value creates an empty combination.
+    /// </param>
     public SymbolCombo(string symbol)
     {
         // keep empty state consistent with default ctor
@@ -31,7 +38,17 @@ public readonly struct SymbolCombo : IEquatable<SymbolCombo>, IEnumerable<string
         }
     }
 
-    /// <inheritdoc/>
+    /// <summary>
+    /// Creates a combination from a list of symbols.
+    /// </summary>
+    /// <param name="symbols">
+    /// The symbols to include. An empty list or a single empty or whitespace value creates an empty
+    /// combination. When the list contains multiple values, each value must be non-empty and
+    /// non-whitespace; if retained, the list reference is set to <see langword="null"/>.
+    /// </param>
+    /// <exception cref="ArgumentException">
+    /// The list contains multiple values and at least one is empty or whitespace.
+    /// </exception>
     public SymbolCombo([DisallowNull] [MaybeNull] ref List<string> symbols)
     {
         if (symbols.Count == 0)
@@ -85,13 +102,23 @@ public readonly struct SymbolCombo : IEquatable<SymbolCombo>, IEnumerable<string
     /// <inheritdoc/>
     public override bool Equals(object? obj) => obj is SymbolCombo combo && Equals(combo);
 
-    /// <inheritdoc/>
+    /// <summary>
+    /// Determines whether two combinations are equal.
+    /// </summary>
+    /// <param name="left">The first combination to compare.</param>
+    /// <param name="right">The second combination to compare.</param>
     public static bool operator ==(SymbolCombo left, SymbolCombo right) => left.Equals(right);
 
-    /// <inheritdoc/>
+    /// <summary>
+    /// Determines whether two combinations are different.
+    /// </summary>
+    /// <param name="left">The first combination to compare.</param>
+    /// <param name="right">The second combination to compare.</param>
     public static bool operator !=(SymbolCombo left, SymbolCombo right) => !(left == right);
 
-    /// <inheritdoc/>
+    /// <summary>
+    /// Determines whether this combination is equal to another combination.
+    /// </summary>
     public bool Equals(SymbolCombo other)
     {
         if (
@@ -123,7 +150,9 @@ public readonly struct SymbolCombo : IEquatable<SymbolCombo>, IEnumerable<string
         }
     }
 
-    /// <inheritdoc/>
+    /// <summary>
+    /// Gets the number of symbols in this combination.
+    /// </summary>
     public int Count =>
         stringOrList is List<string> list ? list.Count
         : stringOrList is string ? 1
@@ -139,7 +168,9 @@ public readonly struct SymbolCombo : IEquatable<SymbolCombo>, IEnumerable<string
         return this.GetEnumerator();
     }
 
-    /// <inheritdoc/>
+    /// <summary>
+    /// Returns an enumerator over the symbols in this combination.
+    /// </summary>
     public List<string>.Enumerator GetEnumerator()
     {
         if (stringOrList is List<string> list)

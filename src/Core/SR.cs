@@ -4,7 +4,7 @@
 namespace SatorImaging.DotnetTool.StaticImport.Core;
 
 /// <summary>
-/// Stands for static resources.
+/// Contains shared values used by the application.
 /// </summary>
 internal static class SR
 {
