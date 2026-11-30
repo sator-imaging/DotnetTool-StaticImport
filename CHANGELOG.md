@@ -1,5 +1,14 @@
 # Changelog
 
+## [2.1.1](https://github.com/sator-imaging/DotnetTool-StaticImport/releases/tag/v2.1.1) (2026-11-30)
+
+### 📖 Documentation
+* docs: Update XML documentation by [@sator-imaging](https://github.com/sator-imaging) in [#41](https://github.com/sator-imaging/DotnetTool-StaticImport/pull/41)
+
+
+**Full Changelog**: https://github.com/sator-imaging/DotnetTool-StaticImport/compare/v2.1.0...v2.1.1
+
+
 ## [2.1.0](https://github.com/sator-imaging/DotnetTool-StaticImport/releases/tag/v2.1.0) (2026-11-30)
 
 ### 🚀 Features
