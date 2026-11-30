@@ -1,5 +1,18 @@
 # Changelog
 
+## [2.1.0](https://github.com/sator-imaging/DotnetTool-StaticImport/releases/tag/v2.1.0) (2026-11-30)
+
+### 🚀 Features
+* perf: foreach police by [@sator-imaging](https://github.com/sator-imaging) in [#39](https://github.com/sator-imaging/DotnetTool-StaticImport/pull/39)
+### 📚 Other Changes
+* refactor: massive rewrite (1/2) by [@sator-imaging](https://github.com/sator-imaging) in [#34](https://github.com/sator-imaging/DotnetTool-StaticImport/pull/34)
+* refactor: massive rewrite (1/2) third by [@sator-imaging](https://github.com/sator-imaging) in [#36](https://github.com/sator-imaging/DotnetTool-StaticImport/pull/36)
+* refactor: massive rewrite (2/2) by [@sator-imaging](https://github.com/sator-imaging) in [#37](https://github.com/sator-imaging/DotnetTool-StaticImport/pull/37)
+
+
+**Full Changelog**: https://github.com/sator-imaging/DotnetTool-StaticImport/compare/v2.0.3...v2.1.0
+
+
 ## [2.0.3](https://github.com/sator-imaging/DotnetTool-StaticImport/releases/tag/v2.0.3) (2026-11-26)
 
 ### 📣 Breaking Changes ⚠
