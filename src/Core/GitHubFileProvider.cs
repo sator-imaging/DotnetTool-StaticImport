@@ -124,7 +124,7 @@ internal class GitHubFileProvider : IFileProvider
 
     public void Initialize()
     {
-        foreach (var varName in GitHubTokenVarNames)
+        foreach (var varName in SR.GitHubTokenVarNames)
         {
             var token = Environment.GetEnvironmentVariable(
                 varName,
