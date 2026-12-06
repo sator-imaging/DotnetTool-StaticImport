@@ -56,7 +56,7 @@ public readonly struct SymbolCombo : IEquatable<SymbolCombo>, IEnumerable<string
             // keep empty state consistent with default ctor
         }
         else if (
-            symbols.Count == 1 /* why: take first item to make single combos equal */
+            symbols.Count == 1 /* why: take only first item to make single combos equal */
         )
         {
             var first = symbols[0];
@@ -102,18 +102,10 @@ public readonly struct SymbolCombo : IEquatable<SymbolCombo>, IEnumerable<string
     /// <inheritdoc/>
     public override bool Equals(object? obj) => obj is SymbolCombo combo && Equals(combo);
 
-    /// <summary>
-    /// Determines whether two combinations are equal.
-    /// </summary>
-    /// <param name="left">The first combination to compare.</param>
-    /// <param name="right">The second combination to compare.</param>
+    /// <inheritdoc/>
     public static bool operator ==(SymbolCombo left, SymbolCombo right) => left.Equals(right);
 
-    /// <summary>
-    /// Determines whether two combinations are different.
-    /// </summary>
-    /// <param name="left">The first combination to compare.</param>
-    /// <param name="right">The second combination to compare.</param>
+    /// <inheritdoc/>
     public static bool operator !=(SymbolCombo left, SymbolCombo right) => !(left == right);
 
     /// <summary>
@@ -126,8 +118,9 @@ public readonly struct SymbolCombo : IEquatable<SymbolCombo>, IEnumerable<string
             || other.stringOrList is not List<string> right
         )
         {
-            return (this.stringOrList is null && other.stringOrList is null)
-                || (this.stringOrList is string x && other.stringOrList is string y && x == y);
+            return this.stringOrList is string x && other.stringOrList is string y
+                ? x == y
+                : this.stringOrList is null && other.stringOrList is null;
         }
         else
         {
@@ -158,14 +151,20 @@ public readonly struct SymbolCombo : IEquatable<SymbolCombo>, IEnumerable<string
         : stringOrList is string ? 1
         : 0;
 
-    IEnumerator<string> IEnumerable<string>.GetEnumerator() =>
+    IEnumerator<string> IEnumerable<string>.GetEnumerator()
+    {
         // Allow boxing
-        GetEnumerator();
+        return GetEnumerator();
+    }
 
     IEnumerator IEnumerable.GetEnumerator()
     {
-        // Allow boxing
-        return this.GetEnumerator();
+        // Don't dispose
+        IEnumerator boxed =
+            // Allow boxing
+            this.GetEnumerator();
+
+        return boxed;
     }
 
     /// <summary>
