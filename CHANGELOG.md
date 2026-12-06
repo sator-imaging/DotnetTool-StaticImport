@@ -1,5 +1,17 @@
 # Changelog
 
+## [2.1.2](https://github.com/sator-imaging/DotnetTool-StaticImport/releases/tag/v2.1.2) (2026-12-06)
+
+### ✨ Bug Fixes
+* fix: disable persisted credentials in checkout by [@sator-imaging](https://github.com/sator-imaging) in [#43](https://github.com/sator-imaging/DotnetTool-StaticImport/pull/43)
+### 📚 Other Changes
+* style: normalize text files to LF and remove UTF-8 BOM by [@sator-imaging](https://github.com/sator-imaging) in [#44](https://github.com/sator-imaging/DotnetTool-StaticImport/pull/44)
+* optimize: equality check + styles by [@sator-imaging](https://github.com/sator-imaging) in [#45](https://github.com/sator-imaging/DotnetTool-StaticImport/pull/45)
+
+
+**Full Changelog**: https://github.com/sator-imaging/DotnetTool-StaticImport/compare/v2.1.1...v2.1.2
+
+
 ## [2.1.1](https://github.com/sator-imaging/DotnetTool-StaticImport/releases/tag/v2.1.1) (2026-11-30)
 
 ### 📖 Documentation
