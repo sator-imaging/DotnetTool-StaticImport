@@ -206,6 +206,7 @@ public static class ConditionalDirectiveTree
             for (int i = 0, count = node.Children.Count; i < count; i++)
             {
                 var child = node.Children[i];
+
                 visit(child, combinations, cache_symbolList);
             }
         }
@@ -228,7 +229,7 @@ public static class ConditionalDirectiveTree
                     for (int i = 0, count = node.Symbols.Count; i < count; i++)
                     {
                         var symbol = node.Symbols[i];
-                        
+
                         if (
                             !string.IsNullOrWhiteSpace(symbol) && !cache_symbolList.Contains(symbol)
                         )
