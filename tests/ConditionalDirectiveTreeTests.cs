@@ -163,6 +163,37 @@ public class ConditionalDirectiveTreeTests
     }
 
     [Test]
+    public async Task ToSymbolNamesTest()
+    {
+        var rootNode = ConditionalDirectiveTree.Parse(
+            """
+            #if FOO && BAR
+                #if BAZ
+                #endif
+            #elif QUUX
+                #if FOO
+                #endif
+            #endif
+
+            #if OUTSIDE
+            #endif
+            """
+        );
+
+        await Assert
+            .That(rootNode.ToSymbolNames())
+            .SetEquals(new HashSet<string>() { "FOO", "BAR", "BAZ", "QUUX", "OUTSIDE" });
+
+        await Assert
+            .That(rootNode.Children.First().ToSymbolNames())
+            .SetEquals(new HashSet<string>() { "FOO", "BAR", "BAZ" });
+
+        await Assert
+            .That(ConditionalDirectiveTree.Parse("").ToSymbolNames())
+            .SetEquals(new HashSet<string>());
+    }
+
+    [Test]
     public void ParseComplexDirectiveTreeTest()
     {
         // Resolve the test source relative to the test assembly's output directory.
