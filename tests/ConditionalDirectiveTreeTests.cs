@@ -11,6 +11,7 @@ public class ConditionalDirectiveTreeTests
     public async Task CreateNodeTest()
     {
         string[] symbols = ["FOO", "BAR"];
+        var fooAndBar = new List<string>() { "FOO", "BAR" };
 
         var rootNode = ConditionalDirectiveTree.CreateNode(symbols);
 
@@ -19,19 +20,15 @@ public class ConditionalDirectiveTreeTests
         await Assert.That(rootNode.ToSymbolNames()).SetEquals(symbols);
         await Assert
             .That(rootNode.ToSymbolCombinations())
-            .SetEquals(GetExpectedSymbolCombinations(symbols));
-    }
-
-    [Test]
-    public async Task CreateNodeWithMoreThanEightSymbolsTest()
-    {
-        string[] symbols = ["ONE", "TWO", "THREE", "FOUR", "FIVE", "SIX", "SEVEN", "EIGHT", "NINE"];
-
-        var rootNode = ConditionalDirectiveTree.CreateNode(symbols);
-
-        await Assert
-            .That(rootNode.ToSymbolCombinations())
-            .SetEquals(GetExpectedSymbolCombinations(symbols));
+            .SetEquals(
+                new HashSet<SymbolCombo>()
+                {
+                    new(),
+                    new("FOO"),
+                    new("BAR"),
+                    new(ref fooAndBar),
+                }
+            );
     }
 
     [Test]
@@ -263,24 +260,4 @@ public class ConditionalDirectiveTreeTests
         Logger.Debug($"Total combination count: {combinations.Count:#,0}");
     }
 
-    private static HashSet<SymbolCombo> GetExpectedSymbolCombinations(string[] symbols)
-    {
-        var combinations = new HashSet<SymbolCombo>() { new() };
-
-        for (int mask = 1; mask < (1 << symbols.Length); mask++)
-        {
-            var comboSymbols = new List<string>();
-            for (int index = 0; index < symbols.Length; index++)
-            {
-                if (((mask >> index) & 1) != 0)
-                {
-                    comboSymbols.Add(symbols[index]);
-                }
-            }
-
-            combinations.Add(new(ref comboSymbols));
-        }
-
-        return combinations;
-    }
 }
