@@ -140,7 +140,7 @@ public class ConditionalDirectiveTreeTests
             """
         );
 
-        await Assert.That(rootNode.Children.Last().Symbols.Count).IsEqualTo(0);
+        await Assert.That(rootNode.Children.Last().Symbols.Count()).IsEqualTo(0);
 
         double expected =
             // no symbol

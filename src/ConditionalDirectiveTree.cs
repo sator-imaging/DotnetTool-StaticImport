@@ -27,17 +27,21 @@ public static class ConditionalDirectiveTree
         /// <summary>
         /// The parent node, or <see langword="null"/> for the root.
         /// </summary>
-        public Node? Parent;
+        internal Node? Parent;
 
         /// <summary>
         /// The child nodes in directive order.
         /// </summary>
-        public readonly List<Node> Children = new(capacity: 0); // 0 (cached) -> 4 -> 8
+        public IEnumerable<Node> Children => RawChildren;
+
+        internal readonly List<Node> RawChildren = new(capacity: 0); // 0 (cached) -> 4 -> 8
 
         /// <summary>
         /// The symbol identifiers found in this node's <c>#if</c> or <c>#elif</c> condition.
         /// </summary>
-        public readonly List<string> Symbols = new(capacity: 0); // 0 (cached) -> 4 -> 8
+        public IEnumerable<string> Symbols => RawSymbols;
+
+        internal readonly List<string> RawSymbols = new(capacity: 0); // 0 (cached) -> 4 -> 8
 
         /// <summary>
         /// Returns a string representation of this node, including its ancestors when it has symbols.
@@ -49,16 +53,42 @@ public static class ConditionalDirectiveTree
                 return "[ROOT]";
             }
 
-            return Symbols.Count == 0 ? "[EMPTY]" : $"{string.Join(",", Symbols)} --> {Parent}";
+            return RawSymbols.Count == 0
+                ? "[EMPTY]"
+                : $"{string.Join(",", RawSymbols)} --> {Parent}";
         }
 
         /// <summary>
-        /// Returns the empty combination and all unique non-empty symbol subsets found along each
-        /// leaf node's ancestor chain.
+        /// Returns all unique symbol combinations in the node tree including the empty combination.
         /// </summary>
         public HashSet<SymbolCombo> ToSymbolCombinations()
         {
             return BuildSymbolCombinations(this);
+        }
+
+        /// <summary>
+        /// Returns all unique symbol names in the node tree.
+        /// </summary>
+        public HashSet<string> ToSymbolNames()
+        {
+            var set = new HashSet<string>(capacity: 64);
+
+            var stack = new Stack<Node>(capacity: 16);
+
+            stack.Push(this);
+
+            while (stack.TryPop(out var current))
+            {
+                set.UnionWith(current.RawSymbols);
+
+                var children = current.RawChildren;
+                for (int i = 0, count = children.Count; i < count; i++)
+                {
+                    stack.Push(children[i]);
+                }
+            }
+
+            return set;
         }
     }
 
@@ -134,16 +164,16 @@ public static class ConditionalDirectiveTree
                 {
                     if (syntax is IdentifierNameSyntax identifier)
                     {
-                        node.Symbols.Add(identifier.Identifier.ValueText);
+                        node.RawSymbols.Add(identifier.Identifier.ValueText);
                     }
                 }
 
-                if (node.Symbols.Count == 0)
+                if (node.RawSymbols.Count == 0)
                 {
                     Logger.Warning($"symbol not found: " + directiveStx);
                 }
 
-                parent.Children.Add(node);
+                parent.RawChildren.Add(node);
 
                 parentStack.Push(node);
             }
@@ -196,16 +226,16 @@ public static class ConditionalDirectiveTree
         )
         {
             // all possible symbol combinations can be built from tip node.
-            if (node.Children.Count == 0)
+            if (node.RawChildren.Count == 0)
             {
                 update(node, combinations, cache_symbolList);
 
                 return;
             }
 
-            for (int i = 0, count = node.Children.Count; i < count; i++)
+            for (int i = 0, count = node.RawChildren.Count; i < count; i++)
             {
-                var child = node.Children[i];
+                var child = node.RawChildren[i];
 
                 visit(child, combinations, cache_symbolList);
             }
@@ -226,9 +256,9 @@ public static class ConditionalDirectiveTree
                 var node = tipNode;
                 do
                 {
-                    for (int i = 0, count = node.Symbols.Count; i < count; i++)
+                    for (int i = 0, count = node.RawSymbols.Count; i < count; i++)
                     {
-                        var symbol = node.Symbols[i];
+                        var symbol = node.RawSymbols[i];
 
                         if (
                             !string.IsNullOrWhiteSpace(symbol) && !cache_symbolList.Contains(symbol)
