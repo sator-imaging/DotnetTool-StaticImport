@@ -32,6 +32,19 @@ public class ConditionalDirectiveTreeTests
     }
 
     [Test]
+    public async Task CreateNodeWithNoSymbolsTest()
+    {
+        var rootNode = ConditionalDirectiveTree.CreateNode(Array.Empty<string>());
+
+        await Assert.That(rootNode.Children).IsEmpty();
+        await Assert.That(rootNode.Symbols).IsEmpty();
+        await Assert.That(rootNode.ToSymbolNames()).IsEmpty();
+        await Assert
+            .That(rootNode.ToSymbolCombinations())
+            .SetEquals(new HashSet<SymbolCombo>() { new() });
+    }
+
+    [Test]
     public async Task SimpleCombo()
     {
         await Assert
