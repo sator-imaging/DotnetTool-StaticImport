@@ -1,5 +1,16 @@
 # Changelog
 
+## [2.2.0](https://github.com/sator-imaging/DotnetTool-StaticImport/releases/tag/v2.2.0) (2026-12-08)
+
+### 🚀 Features
+* feat: toSymbolNames by [@sator-imaging](https://github.com/sator-imaging) in [#47](https://github.com/sator-imaging/DotnetTool-StaticImport/pull/47)
+### 📚 Other Changes
+* test: cover ToSymbolNames traversal by [@sator-imaging](https://github.com/sator-imaging) in [#49](https://github.com/sator-imaging/DotnetTool-StaticImport/pull/49)
+
+
+**Full Changelog**: https://github.com/sator-imaging/DotnetTool-StaticImport/compare/v2.1.2...v2.2.0
+
+
 ## [2.1.2](https://github.com/sator-imaging/DotnetTool-StaticImport/releases/tag/v2.1.2) (2026-12-06)
 
 ### ✨ Bug Fixes
