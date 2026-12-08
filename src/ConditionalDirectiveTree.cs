@@ -92,6 +92,15 @@ public static class ConditionalDirectiveTree
         }
     }
 
+    public static Node CreateNode(IEnumerable<string> symbols)
+    {
+        var root = new Node();
+
+        root.RawSymbols.AddRange(symbols);
+
+        return root;
+    }
+
     /// <summary>
     /// Parses <c>#if</c> and <c>#elif</c> conditional compilation directives from C# source code.
     /// </summary>
@@ -210,7 +219,15 @@ public static class ConditionalDirectiveTree
             new(""), // NOTE: always insert an empty combo
         };
 
-        visit(rootNode, combinations, cache_symbolList: new(capacity: MaxSymbolsPerCombo));
+        const int EstimatedSymbolCountPerCombo = 8;
+
+        int cacheCapacity = rootNode.RawSymbols.Count;
+        if (cacheCapacity < EstimatedSymbolCountPerCombo)
+        {
+            cacheCapacity = EstimatedSymbolCountPerCombo;
+        }
+
+        visit(rootNode, combinations, cache_symbolList: new(capacity: cacheCapacity));
 
         Debug.Assert(
             System.Linq.Enumerable.Count(combinations, static x => x.Count == 0) == 1 /* Why: empty combo must be 1 */
