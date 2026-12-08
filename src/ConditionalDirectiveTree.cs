@@ -159,16 +159,17 @@ public static class ConditionalDirectiveTree
                 );
 
                 var node = new Node() { Parent = parent };
+                var nodeSymbols = node.RawSymbols;
 
                 foreach (var syntax in directiveStx.DescendantNodesAndSelf())
                 {
                     if (syntax is IdentifierNameSyntax identifier)
                     {
-                        node.RawSymbols.Add(identifier.Identifier.ValueText);
+                        nodeSymbols.Add(identifier.Identifier.ValueText);
                     }
                 }
 
-                if (node.RawSymbols.Count == 0)
+                if (nodeSymbols.Count == 0)
                 {
                     Logger.Warning($"symbol not found: " + directiveStx);
                 }
@@ -225,19 +226,21 @@ public static class ConditionalDirectiveTree
             List<string> cache_symbolList
         )
         {
+            var children = node.RawChildren;
+
             // all possible symbol combinations can be built from tip node.
-            if (node.RawChildren.Count == 0)
+            if (children.Count == 0)
             {
                 update(node, combinations, cache_symbolList);
-
-                return;
             }
-
-            for (int i = 0, count = node.RawChildren.Count; i < count; i++)
+            else
             {
-                var child = node.RawChildren[i];
+                for (int i = 0, count = children.Count; i < count; i++)
+                {
+                    var child = children[i];
 
-                visit(child, combinations, cache_symbolList);
+                    visit(child, combinations, cache_symbolList);
+                }
             }
         }
 
@@ -256,9 +259,11 @@ public static class ConditionalDirectiveTree
                 var node = tipNode;
                 do
                 {
-                    for (int i = 0, count = node.RawSymbols.Count; i < count; i++)
+                    var symbols = node.RawSymbols;
+
+                    for (int i = 0, count = symbols.Count; i < count; i++)
                     {
-                        var symbol = node.RawSymbols[i];
+                        var symbol = symbols[i];
 
                         if (
                             !string.IsNullOrWhiteSpace(symbol) && !cache_symbolList.Contains(symbol)
