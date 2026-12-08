@@ -92,6 +92,11 @@ public static class ConditionalDirectiveTree
         }
     }
 
+    /// <summary>
+    /// Creates a root node containing the specified symbols.
+    /// </summary>
+    /// <param name="symbols">The symbols to associate with the root node.</param>
+    /// <returns>The root node containing the specified symbols.</returns>
     public static Node CreateNode(IEnumerable<string> symbols)
     {
         var root = new Node();
