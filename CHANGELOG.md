@@ -1,5 +1,16 @@
 # Changelog
 
+## [2.3.0](https://github.com/sator-imaging/DotnetTool-StaticImport/releases/tag/v2.3.0) (2026-12-10)
+
+### 🚀 Features
+* feat: createNode by [@sator-imaging](https://github.com/sator-imaging) in [#51](https://github.com/sator-imaging/DotnetTool-StaticImport/pull/51)
+### 📚 Other Changes
+* test: cover CreateNode symbol combinations by [@sator-imaging](https://github.com/sator-imaging) in [#53](https://github.com/sator-imaging/DotnetTool-StaticImport/pull/53)
+
+
+**Full Changelog**: https://github.com/sator-imaging/DotnetTool-StaticImport/compare/v2.2.0...v2.3.0
+
+
 ## [2.2.0](https://github.com/sator-imaging/DotnetTool-StaticImport/releases/tag/v2.2.0) (2026-12-08)
 
 ### 🚀 Features
