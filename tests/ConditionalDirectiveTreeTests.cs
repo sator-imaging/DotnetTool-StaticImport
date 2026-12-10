@@ -272,5 +272,4 @@ public class ConditionalDirectiveTreeTests
 
         Logger.Debug($"Total combination count: {combinations.Count:#,0}");
     }
-
 }
