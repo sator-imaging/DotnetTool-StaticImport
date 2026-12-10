@@ -8,6 +8,43 @@ namespace SatorImaging.DotnetTool.StaticImport.Tests;
 public class ConditionalDirectiveTreeTests
 {
     [Test]
+    public async Task CreateNodeTest()
+    {
+        string[] symbols = ["FOO", "BAR"];
+        var fooAndBar = new List<string>() { "FOO", "BAR" };
+
+        var rootNode = ConditionalDirectiveTree.CreateNode(symbols);
+
+        await Assert.That(rootNode.Children).IsEmpty();
+        await Assert.That(rootNode.Symbols.SequenceEqual(symbols)).IsTrue();
+        await Assert.That(rootNode.ToSymbolNames()).SetEquals(symbols);
+        await Assert
+            .That(rootNode.ToSymbolCombinations())
+            .SetEquals(
+                new HashSet<SymbolCombo>()
+                {
+                    new(),
+                    new("FOO"),
+                    new("BAR"),
+                    new(ref fooAndBar),
+                }
+            );
+    }
+
+    [Test]
+    public async Task CreateNodeWithNoSymbolsTest()
+    {
+        var rootNode = ConditionalDirectiveTree.CreateNode(Array.Empty<string>());
+
+        await Assert.That(rootNode.Children).IsEmpty();
+        await Assert.That(rootNode.Symbols).IsEmpty();
+        await Assert.That(rootNode.ToSymbolNames()).IsEmpty();
+        await Assert
+            .That(rootNode.ToSymbolCombinations())
+            .SetEquals(new HashSet<SymbolCombo>() { new() });
+    }
+
+    [Test]
     public async Task SimpleCombo()
     {
         await Assert
