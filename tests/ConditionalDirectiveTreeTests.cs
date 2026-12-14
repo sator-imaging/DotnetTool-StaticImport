@@ -21,13 +21,7 @@ public class ConditionalDirectiveTreeTests
         await Assert
             .That(rootNode.ToSymbolCombinations())
             .SetEquals(
-                new HashSet<SymbolCombo>()
-                {
-                    new(),
-                    new("FOO"),
-                    new("BAR"),
-                    new(ref fooAndBar),
-                }
+                new HashSet<SymbolCombo>() { new(), new("FOO"), new("BAR"), new(ref fooAndBar) }
             );
     }
 

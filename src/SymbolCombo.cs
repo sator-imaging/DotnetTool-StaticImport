@@ -49,7 +49,7 @@ public readonly struct SymbolCombo : IEquatable<SymbolCombo>, IEnumerable<string
     /// <exception cref="ArgumentException">
     /// The list contains multiple values and at least one is empty or whitespace.
     /// </exception>
-    public SymbolCombo([DisallowNull] [MaybeNull] ref List<string> symbols)
+    public SymbolCombo([DisallowNull, MaybeNull] ref List<string> symbols)
     {
         if (symbols.Count == 0)
         {
@@ -170,11 +170,29 @@ public readonly struct SymbolCombo : IEquatable<SymbolCombo>, IEnumerable<string
     /// <summary>
     /// Returns an enumerator over the symbols in this combination.
     /// </summary>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public List<string>.Enumerator GetEnumerator()
+    {
+        return ToListInternal().GetEnumerator();
+    }
+
+    /// <summary>
+    /// Returns symbol names.
+    /// </summary>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public IEnumerable<string> ToSymbolNames()
+    {
+        return ToListInternal();
+    }
+
+    private static readonly ConditionalWeakTable<string, List<string>> cache_singleOrEmptyCombo =
+        new();
+
+    private List<string> ToListInternal()
     {
         if (stringOrList is List<string> list)
         {
-            return list.GetEnumerator();
+            return list;
         }
         else
         {
@@ -187,10 +205,7 @@ public readonly struct SymbolCombo : IEquatable<SymbolCombo>, IEnumerable<string
                 cache_singleOrEmptyCombo.AddOrUpdate(key, cache);
             }
 
-            return cache.GetEnumerator();
+            return cache;
         }
     }
-
-    private static readonly ConditionalWeakTable<string, List<string>> cache_singleOrEmptyCombo =
-        new();
 }
