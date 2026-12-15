@@ -160,8 +160,6 @@ public static class ConditionalDirectiveTree
 
                         diagnostics.Add(
                             $"({line.Line + 1},{line.Character + 1}): Ignored a preprocessor directive that did not contain any symbols: {directiveStx}"
-                                + ""
-                                + directiveStx
                         );
                     }
                 }
