@@ -1,5 +1,14 @@
 # Changelog
 
+## [2.4.1](https://github.com/sator-imaging/DotnetTool-StaticImport/releases/tag/v2.4.1) (2026-12-15)
+
+### ✨ Bug Fixes
+* fix: don't log on release build by [@sator-imaging](https://github.com/sator-imaging) in [#62](https://github.com/sator-imaging/DotnetTool-StaticImport/pull/62)
+
+
+**Full Changelog**: https://github.com/sator-imaging/DotnetTool-StaticImport/compare/v2.4.0...v2.4.1
+
+
 ## [2.4.0](https://github.com/sator-imaging/DotnetTool-StaticImport/releases/tag/v2.4.0) (2026-12-15)
 
 ### 📣 Breaking Changes ⚠
