@@ -73,11 +73,12 @@ public class ConditionalDirectiveTreeTests
                         #if DEBUG == true || DEBUG == false || true != DEBUG || false != DEBUG
                         #endif
                         """,
-                        out _
+                        out diagnostics
                     )
                     .ToSymbolCombinations()
             )
             .SetEquals(new HashSet<SymbolCombo>() { new(ref empty), new("DEBUG") });
+        await Assert.That(diagnostics).IsNull();
 
         await Assert.That(empty).IsNotNull();
 
@@ -94,7 +95,7 @@ public class ConditionalDirectiveTreeTests
                         #if BAR || FOO
                         #endif
                         """,
-                        out _
+                        out diagnostics
                     )
                     .ToSymbolCombinations()
             )
@@ -107,6 +108,7 @@ public class ConditionalDirectiveTreeTests
                     new(ref foobar),
                 }
             );
+        await Assert.That(diagnostics).IsNull();
 
         await Assert.That(foobar).IsNull();
 
@@ -151,6 +153,8 @@ public class ConditionalDirectiveTreeTests
     [Test]
     public async Task SymbolCombinationTest()
     {
+        IEnumerable<string>? diagnostics;
+
         var rootNode = ConditionalDirectiveTree.Parse(
             """
             #if ONE && TWO
@@ -180,8 +184,9 @@ public class ConditionalDirectiveTreeTests
             #if true
             #endif
             """,
-            out _
+            out diagnostics
         );
+        await Assert.That(diagnostics).IsNull();
 
         await Assert.That(rootNode.Children.Last().Symbols.Count()).IsEqualTo(0);
 
@@ -208,6 +213,8 @@ public class ConditionalDirectiveTreeTests
     [Test]
     public async Task ToSymbolNamesTest()
     {
+        IEnumerable<string>? diagnostics;
+
         var rootNode = ConditionalDirectiveTree.Parse(
             """
             #if FOO && BAR
@@ -221,8 +228,9 @@ public class ConditionalDirectiveTreeTests
             #if OUTSIDE
             #endif
             """,
-            out _
+            out diagnostics
         );
+        await Assert.That(diagnostics).IsNull();
 
         await Assert
             .That(rootNode.ToSymbolNames())
@@ -232,13 +240,13 @@ public class ConditionalDirectiveTreeTests
             .That(rootNode.Children.First().ToSymbolNames())
             .SetEquals(new HashSet<string>() { "FOO", "BAR", "BAZ" });
 
-        await Assert
-            .That(ConditionalDirectiveTree.Parse("", out _).ToSymbolNames())
-            .SetEquals(new HashSet<string>());
+        var emptyRootNode = ConditionalDirectiveTree.Parse("", out diagnostics);
+        await Assert.That(diagnostics).IsNull();
+        await Assert.That(emptyRootNode.ToSymbolNames()).SetEquals(new HashSet<string>());
     }
 
     [Test]
-    public void ParseComplexDirectiveTreeTest()
+    public async Task ParseComplexDirectiveTreeTest()
     {
         // Resolve the test source relative to the test assembly's output directory.
         var sourcePath = Path.GetFullPath(
@@ -247,7 +255,8 @@ public class ConditionalDirectiveTreeTests
 
         var sourceCode = File.ReadAllText(sourcePath);
 
-        var rootNode = ConditionalDirectiveTree.Parse(sourceCode, out _);
+        var rootNode = ConditionalDirectiveTree.Parse(sourceCode, out var diagnostics);
+        await Assert.That(diagnostics).IsNull();
 
         DumpDirectiveTreeInfo(rootNode);
     }
