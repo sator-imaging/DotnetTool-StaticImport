@@ -108,6 +108,9 @@ public static class ConditionalDirectiveTree
     /// Parses <c>#if</c> and <c>#elif</c> conditional compilation directives from C# source code.
     /// </summary>
     /// <param name="sourceCode">The source code to parse.</param>
+    /// <param name="diagnosticMessages">
+    /// The diagnostic messages produced while parsing, or <see langword="null"/> if none were produced.
+    /// </param>
     /// <returns>The root node of the parsed conditional directive tree.</returns>
     /// <exception cref="FormatException">
     /// An <c>#if</c> or <c>#elif</c> condition evaluates to false without an identifier, or an
