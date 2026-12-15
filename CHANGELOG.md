@@ -1,5 +1,10 @@
 # Changelog
 
+## [2.3.2](https://github.com/sator-imaging/DotnetTool-StaticImport/releases/tag/v2.3.2) (2026-12-15)
+
+
+
+
 ## [2.3.1](https://github.com/sator-imaging/DotnetTool-StaticImport/releases/tag/v2.3.1) (2026-12-14)
 
 ### 🚀 Features
