@@ -13,7 +13,7 @@
 
   <ItemGroup>
     <ProjectReference Include="../src/SatorImaging.DotnetTool.StaticImport.csproj" />
-    <PackageReference Include="TUnit" Version="1.88.0" />
+    <PackageReference Include="TUnit" Version="1.94.0" />
   </ItemGroup>
 
 </Project>

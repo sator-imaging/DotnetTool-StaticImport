@@ -35,8 +35,6 @@ public class GitHubUrlBuilderTests
 
         var correctGitHubUrl = "github:u@r/b/f";
 
-        await Assert
-            .That(GitHubFileProvider.ParseUrl(correctGitHubUrl))
-            .IsEqualTo(("u", "r", "b", "f"));
+        await Assert.That(GitHubFileProvider.ParseUrl(correctGitHubUrl)).IsEqualTo(("u", "r", "b", "f"));
     }
 }

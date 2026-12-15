@@ -24,11 +24,7 @@ internal static class SR
     public const string GitHubTokenVarName1st = "GH_TOKEN";
     public const string GitHubTokenVarName2nd = "GITHUB_TOKEN";
 
-    public static readonly string[] GitHubTokenVarNames =
-    [
-        GitHubTokenVarName1st,
-        GitHubTokenVarName2nd,
-    ];
+    public static readonly string[] GitHubTokenVarNames = [GitHubTokenVarName1st, GitHubTokenVarName2nd];
 
     public const string EXT_CS = ".cs";
 

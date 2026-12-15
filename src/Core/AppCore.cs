@@ -45,9 +45,7 @@ internal static class AppCore
         {
             if (inputUrlOrFilePaths.Length > SingleInputCount)
             {
-                Logger.Error(
-                    $"output file is specified for multiple inputs: {outputDirOrFilePath}"
-                );
+                Logger.Error($"output file is specified for multiple inputs: {outputDirOrFilePath}");
 
                 return SR.Result.ErrorUncategorized;
             }
@@ -62,10 +60,7 @@ internal static class AppCore
 
             if (Uri.TryCreate(inputUrlOrPath, UriKind.Absolute, out var inputUri))
             {
-                if (
-                    !_fileProviders.TryGetValue(inputUri.Scheme, out fileProvider)
-                    || fileProvider == null
-                )
+                if (!_fileProviders.TryGetValue(inputUri.Scheme, out fileProvider) || fileProvider == null)
                 {
                     Logger.Error($"Unsupported URI scheme: {inputUri.Scheme}");
 
@@ -90,10 +85,7 @@ internal static class AppCore
                 }
             }
 
-            var sourceLastModified = await fileProvider.TryGetLastModifiedDateAsync(
-                inputUrlOrPath,
-                ct
-            );
+            var sourceLastModified = await fileProvider.TryGetLastModifiedDateAsync(inputUrlOrPath, ct);
 
             if (sourceLastModified == null)
             {

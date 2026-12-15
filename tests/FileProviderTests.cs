@@ -19,11 +19,8 @@ public class FileProviderTests
             CancellationToken ct = default
         ) => new(DateTimeOffset.Now);
 
-        public string GetOutputFilePath(
-            Uri uri,
-            string outputDirOrFilePath,
-            string? outputFilePrefix
-        ) => "dummy_path";
+        public string GetOutputFilePath(Uri uri, string outputDirOrFilePath, string? outputFilePrefix) =>
+            "dummy_path";
     }
 
     [Test]

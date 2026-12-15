@@ -81,12 +81,7 @@ internal class GitHubFileProvider : IFileProvider
         return (userName, repoName, REF, filePath);
     }
 
-    private static Uri BuildContentUrl(
-        string userName,
-        string repoName,
-        string REF,
-        string filePath
-    )
+    private static Uri BuildContentUrl(string userName, string repoName, string REF, string filePath)
     {
         var url = new Uri($"{SR.GitHubRawContentHostName}/{userName}/{repoName}/{REF}/{filePath}");
 
@@ -126,10 +121,7 @@ internal class GitHubFileProvider : IFileProvider
     {
         foreach (var varName in SR.GitHubTokenVarNames)
         {
-            var token = Environment.GetEnvironmentVariable(
-                varName,
-                EnvironmentVariableTarget.Process
-            )
+            var token = Environment.GetEnvironmentVariable(varName, EnvironmentVariableTarget.Process)
                 ?? Environment.GetEnvironmentVariable(varName, EnvironmentVariableTarget.User)
                 ?? Environment.GetEnvironmentVariable(varName, EnvironmentVariableTarget.Machine);
 

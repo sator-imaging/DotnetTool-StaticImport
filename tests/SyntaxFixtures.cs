@@ -4,6 +4,7 @@
 #if DEBUG || !DEBUG || true // DO NOT remove! this directive is a part of the test!!
 
 #region ////////  Test Type Declarations  ////////
+
 #if true && !false
 #pragma warning disable CS1591 // Public declarations are syntax fixtures for visibility rewriting.
 
@@ -135,6 +136,7 @@ namespace SatorImaging.DotnetTool.StaticImport.Fixtures
 
 #pragma warning restore CS1591
 #endif
+
 #endregion
 
 #endif
