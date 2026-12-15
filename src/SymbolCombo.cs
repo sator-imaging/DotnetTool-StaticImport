@@ -113,10 +113,7 @@ public readonly struct SymbolCombo : IEquatable<SymbolCombo>, IEnumerable<string
     /// </summary>
     public bool Equals(SymbolCombo other)
     {
-        if (
-            this.stringOrList is not List<string> left
-            || other.stringOrList is not List<string> right
-        )
+        if (this.stringOrList is not List<string> left || other.stringOrList is not List<string> right)
         {
             return this.stringOrList is string x && other.stringOrList is string y
                 ? x == y
@@ -185,8 +182,7 @@ public readonly struct SymbolCombo : IEquatable<SymbolCombo>, IEnumerable<string
         return ToListInternal();
     }
 
-    private static readonly ConditionalWeakTable<string, List<string>> cache_singleOrEmptyCombo =
-        new();
+    private static readonly ConditionalWeakTable<string, List<string>> cache_singleOrEmptyCombo = new();
 
     private List<string> ToListInternal()
     {

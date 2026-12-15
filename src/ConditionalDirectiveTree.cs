@@ -53,9 +53,7 @@ public static class ConditionalDirectiveTree
                 return "[ROOT]";
             }
 
-            return RawSymbols.Count == 0
-                ? "[EMPTY]"
-                : $"{string.Join(",", RawSymbols)} --> {Parent}";
+            return RawSymbols.Count == 0 ? "[EMPTY]" : $"{string.Join(",", RawSymbols)} --> {Parent}";
         }
 
         /// <summary>
@@ -115,13 +113,15 @@ public static class ConditionalDirectiveTree
     /// An <c>#if</c> or <c>#elif</c> condition evaluates to false without an identifier, or an
     /// <c>#elif</c> or <c>#endif</c> directive has no matching preceding <c>#if</c>.
     /// </exception>
-    public static Node Parse(string sourceCode)
+    public static Node Parse(string sourceCode, out IEnumerable<string>? diagnosticMessages)
     {
         var tree = CSharpSyntaxTree.ParseText(sourceCode);
         var root = tree.GetRoot();
 
         var rootNode = new Node();
         var parentStack = new Stack<Node>(capacity: 16);
+
+        List<string>? diagnostics = null;
 
         foreach (var trivia in root.DescendantTrivia())
         {
@@ -130,11 +130,7 @@ public static class ConditionalDirectiveTree
                 continue;
             }
 
-            if (
-                directiveStx.Kind()
-                is SyntaxKind.IfDirectiveTrivia
-                    or SyntaxKind.ElifDirectiveTrivia
-            )
+            if (directiveStx.Kind() is SyntaxKind.IfDirectiveTrivia or SyntaxKind.ElifDirectiveTrivia)
             {
                 if (
                     directiveStx is ConditionalDirectiveTriviaSyntax conditionalStx
@@ -154,7 +150,9 @@ public static class ConditionalDirectiveTree
 
                     if (!hasIdentifier)
                     {
-                        throw new FormatException(
+                        diagnostics ??= new();
+
+                        diagnostics.Add(
                             "Ignored a preprocessor directive that did not contain any symbols: "
                                 + directiveStx
                         );
@@ -208,6 +206,8 @@ public static class ConditionalDirectiveTree
             }
         }
 
+        diagnosticMessages = diagnostics;
+
         return rootNode;
     }
 
@@ -242,11 +242,7 @@ public static class ConditionalDirectiveTree
 
         /* =====  impl  ===== */
 
-        static void visit(
-            Node node,
-            HashSet<SymbolCombo> combinations,
-            List<string> cache_symbolList
-        )
+        static void visit(Node node, HashSet<SymbolCombo> combinations, List<string> cache_symbolList)
         {
             var children = node.RawChildren;
 
@@ -269,11 +265,7 @@ public static class ConditionalDirectiveTree
         // recall, max possible combinations of 8 elements is 256.
         // that is the same as combinations of bit flags, 0b_0000_0000 to 0b_1111_1111.
         // --> treat element index as bit index to build all possible combinations.
-        static void update(
-            Node tipNode,
-            HashSet<SymbolCombo> combinations,
-            List<string> cache_symbolList
-        )
+        static void update(Node tipNode, HashSet<SymbolCombo> combinations, List<string> cache_symbolList)
         {
             {
                 cache_symbolList.Clear();
@@ -287,18 +279,14 @@ public static class ConditionalDirectiveTree
                     {
                         var symbol = symbols[i];
 
-                        if (
-                            !string.IsNullOrWhiteSpace(symbol) && !cache_symbolList.Contains(symbol)
-                        )
+                        if (!string.IsNullOrWhiteSpace(symbol) && !cache_symbolList.Contains(symbol))
                         {
                             cache_symbolList.Add(symbol);
                         }
                     }
                 } while ((node = node.Parent) != null);
 
-                Debug.Assert(
-                    System.Linq.Enumerable.All(cache_symbolList, static x => x.Length != 0)
-                );
+                Debug.Assert(System.Linq.Enumerable.All(cache_symbolList, static x => x.Length != 0));
             }
 
             if (cache_symbolList.Count == 0)

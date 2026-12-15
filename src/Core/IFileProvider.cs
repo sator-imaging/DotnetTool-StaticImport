@@ -22,10 +22,7 @@ internal interface IFileProvider
     /// otherwise, <c>null</c>. For remote resources without a Last-Modified header, the current
     /// date and time is returned.
     /// </returns>
-    ValueTask<DateTimeOffset?> TryGetLastModifiedDateAsync(
-        string uri,
-        CancellationToken ct = default
-    );
+    ValueTask<DateTimeOffset?> TryGetLastModifiedDateAsync(string uri, CancellationToken ct = default);
 
     /// <summary>
     /// Tries to get the content of a file.

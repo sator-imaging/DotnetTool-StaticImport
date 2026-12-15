@@ -30,14 +30,10 @@ public class TypeMigratorTests
 
         var sourceCodeBytes = Encoding.UTF8.GetBytes(sourceCode);
 
-        _ = new TypeMigrator(newNamespace: null, makeTypeInternal: false).Transform(
-            sourceCodeBytes
-        );
+        _ = new TypeMigrator(newNamespace: null, makeTypeInternal: false).Transform(sourceCodeBytes);
 
         _ = new TypeMigrator(newNamespace: null, makeTypeInternal: true).Transform(sourceCodeBytes);
-        _ = new TypeMigrator("ReplacedNamespace", makeTypeInternal: false).Transform(
-            sourceCodeBytes
-        );
+        _ = new TypeMigrator("ReplacedNamespace", makeTypeInternal: false).Transform(sourceCodeBytes);
 
         _ = new TypeMigrator("PrefixMode.", makeTypeInternal: true).Transform(sourceCodeBytes);
     }

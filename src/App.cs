@@ -49,10 +49,7 @@ public class App
         AllowMultipleArgumentsPerToken = true,
     };
 
-    private static readonly Option<string> opt_outputPath = new(
-        "-o",
-        aliases: new[] { "--output-path" }
-    )
+    private static readonly Option<string> opt_outputPath = new("-o", aliases: new[] { "--output-path" })
     {
         Description = """
             Output folder or file path

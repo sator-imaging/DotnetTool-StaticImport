@@ -57,9 +57,7 @@ internal static class Logger
     {
         if (!CanReadKey)
         {
-            throw new NotSupportedException(
-                $"try use {nameof(CanReadKey)} to check feature availability"
-            );
+            throw new NotSupportedException($"try use {nameof(CanReadKey)} to check feature availability");
         }
 
         // ensure key is not available.

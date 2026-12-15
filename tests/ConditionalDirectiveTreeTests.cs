@@ -20,9 +20,7 @@ public class ConditionalDirectiveTreeTests
         await Assert.That(rootNode.ToSymbolNames()).SetEquals(symbols);
         await Assert
             .That(rootNode.ToSymbolCombinations())
-            .SetEquals(
-                new HashSet<SymbolCombo>() { new(), new("FOO"), new("BAR"), new(ref fooAndBar) }
-            );
+            .SetEquals(new HashSet<SymbolCombo>() { new(), new("FOO"), new("BAR"), new(ref fooAndBar) });
     }
 
     [Test]
@@ -33,9 +31,7 @@ public class ConditionalDirectiveTreeTests
         await Assert.That(rootNode.Children).IsEmpty();
         await Assert.That(rootNode.Symbols).IsEmpty();
         await Assert.That(rootNode.ToSymbolNames()).IsEmpty();
-        await Assert
-            .That(rootNode.ToSymbolCombinations())
-            .SetEquals(new HashSet<SymbolCombo>() { new() });
+        await Assert.That(rootNode.ToSymbolCombinations()).SetEquals(new HashSet<SymbolCombo>() { new() });
     }
 
     [Test]
@@ -48,7 +44,8 @@ public class ConditionalDirectiveTreeTests
                         $"""
                         #if DEBUG
                         #endif
-                        """
+                        """,
+                        out _
                     )
                     .ToSymbolCombinations()
             )
@@ -72,7 +69,8 @@ public class ConditionalDirectiveTreeTests
 
                         #if DEBUG == true || DEBUG == false || true != DEBUG || false != DEBUG
                         #endif
-                        """
+                        """,
+                        out _
                     )
                     .ToSymbolCombinations()
             )
@@ -92,7 +90,8 @@ public class ConditionalDirectiveTreeTests
 
                         #if BAR || FOO
                         #endif
-                        """
+                        """,
+                        out _
                     )
                     .ToSymbolCombinations()
             )
@@ -108,16 +107,27 @@ public class ConditionalDirectiveTreeTests
 
         await Assert.That(foobar).IsNull();
 
+        IEnumerable<string>? diagnostics = null;
+
         await Assert
-            .That(static () =>
-                ConditionalDirectiveTree.Parse(
-                    """
-                    #if false
-                    #endif
-                    """
-                )
+            .That(() =>
+                ConditionalDirectiveTree
+                    .Parse(
+                        """
+                        #if false
+                        #endif
+                        """,
+                        out diagnostics
+                    )
+                    .Symbols
             )
-            .Throws<FormatException>();
+            .IsEmpty();
+
+        await Assert
+            .That(diagnostics)
+            .IsEquivalentTo([
+                "Ignored a preprocessor directive that did not contain any symbols: #if false",
+            ]);
 
         // seems that roslyn parser won't parse unnecessary directives
         /*
@@ -168,7 +178,8 @@ public class ConditionalDirectiveTreeTests
             // must be parsed as empty node
             #if true
             #endif
-            """
+            """,
+            out _
         );
 
         await Assert.That(rootNode.Children.Last().Symbols.Count()).IsEqualTo(0);
@@ -208,7 +219,8 @@ public class ConditionalDirectiveTreeTests
 
             #if OUTSIDE
             #endif
-            """
+            """,
+            out _
         );
 
         await Assert
@@ -220,7 +232,7 @@ public class ConditionalDirectiveTreeTests
             .SetEquals(new HashSet<string>() { "FOO", "BAR", "BAZ" });
 
         await Assert
-            .That(ConditionalDirectiveTree.Parse("").ToSymbolNames())
+            .That(ConditionalDirectiveTree.Parse("", out _).ToSymbolNames())
             .SetEquals(new HashSet<string>());
     }
 
@@ -234,7 +246,7 @@ public class ConditionalDirectiveTreeTests
 
         var sourceCode = File.ReadAllText(sourcePath);
 
-        var rootNode = ConditionalDirectiveTree.Parse(sourceCode);
+        var rootNode = ConditionalDirectiveTree.Parse(sourceCode, out _);
 
         DumpDirectiveTreeInfo(rootNode);
     }
