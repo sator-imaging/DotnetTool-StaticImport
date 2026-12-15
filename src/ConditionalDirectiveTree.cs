@@ -155,7 +155,7 @@ public static class ConditionalDirectiveTree
                     if (!hasIdentifier)
                     {
                         throw new FormatException(
-                            "There is a preprocessor directive which will have never been met: "
+                            "Ignored a preprocessor directive that did not contain any symbols: "
                                 + directiveStx
                         );
                     }
