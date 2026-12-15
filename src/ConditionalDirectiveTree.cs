@@ -155,9 +155,11 @@ public static class ConditionalDirectiveTree
                     {
                         diagnostics ??= new();
 
+                        var linePosition = directiveStx.GetLocation().GetLineSpan();
+                        var line = linePosition.StartLinePosition;
+
                         diagnostics.Add(
-                            "Ignored a preprocessor directive that did not contain any symbols: "
-                                + directiveStx
+                            $"({line.Line + 1},{line.Character + 1}): Ignored a preprocessor directive that did not contain any symbols: {directiveStx}"
                         );
                     }
                 }
