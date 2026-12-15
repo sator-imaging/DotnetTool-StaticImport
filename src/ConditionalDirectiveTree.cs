@@ -118,7 +118,16 @@ public static class ConditionalDirectiveTree
     /// </exception>
     public static Node Parse(string sourceCode, out IEnumerable<string>? diagnosticMessages)
     {
-        var tree = CSharpSyntaxTree.ParseText(sourceCode);
+        return Parse(sourceCode, out diagnosticMessages, filePath: "");
+    }
+
+    internal static Node Parse(
+        string sourceCode,
+        out IEnumerable<string>? diagnosticMessages,
+        string filePath
+    )
+    {
+        var tree = CSharpSyntaxTree.ParseText(sourceCode, path: filePath);
         var root = tree.GetRoot();
 
         var rootNode = new Node();
@@ -159,7 +168,7 @@ public static class ConditionalDirectiveTree
                         var line = linePosition.StartLinePosition;
 
                         diagnostics.Add(
-                            $"({line.Line + 1},{line.Character + 1}): "
+                            $"{linePosition.Path}({line.Line + 1},{line.Character + 1}): "
                                 + "Ignored a preprocessor directive that did not contain any symbols: "
                                 + directiveStx
                         );
