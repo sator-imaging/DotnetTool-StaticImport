@@ -116,7 +116,10 @@ public class ConditionalDirectiveTreeTests
             .That(() =>
                 ConditionalDirectiveTree
                     .Parse(
-                        "\n    #if false\n    #endif",
+                        """
+                        #if false
+                        #endif
+                        """,
                         out diagnostics
                     )
                     .Symbols
@@ -126,7 +129,7 @@ public class ConditionalDirectiveTreeTests
         await Assert
             .That(diagnostics)
             .IsEquivalentTo([
-                "(2,5): Ignored a preprocessor directive that did not contain any symbols: #if false",
+                "(1,1): Ignored a preprocessor directive that did not contain any symbols: #if false",
             ]);
 
         // seems that roslyn parser won't parse unnecessary directives
