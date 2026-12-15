@@ -1,5 +1,14 @@
 # Changelog
 
+## [2.4.2](https://github.com/sator-imaging/DotnetTool-StaticImport/releases/tag/v2.4.2) (2026-12-15)
+
+### 🚀 Features
+* feat: Include source locations in parse diagnostics by [@sator-imaging](https://github.com/sator-imaging) in [#65](https://github.com/sator-imaging/DotnetTool-StaticImport/pull/65)
+
+
+**Full Changelog**: https://github.com/sator-imaging/DotnetTool-StaticImport/compare/v2.4.1...v2.4.2
+
+
 ## [2.4.1](https://github.com/sator-imaging/DotnetTool-StaticImport/releases/tag/v2.4.1) (2026-12-15)
 
 ### ✨ Bug Fixes
