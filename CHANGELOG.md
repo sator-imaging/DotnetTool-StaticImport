@@ -1,5 +1,16 @@
 # Changelog
 
+## [2.4.0](https://github.com/sator-imaging/DotnetTool-StaticImport/releases/tag/v2.4.0) (2026-12-15)
+
+### 📣 Breaking Changes ⚠
+* feat!: diagnostics by [@sator-imaging](https://github.com/sator-imaging) in [#58](https://github.com/sator-imaging/DotnetTool-StaticImport/pull/58)
+### 📚 Other Changes
+* [Other] Document and verify parse diagnostics output by [@sator-imaging](https://github.com/sator-imaging) in [#60](https://github.com/sator-imaging/DotnetTool-StaticImport/pull/60)
+
+
+**Full Changelog**: https://github.com/sator-imaging/DotnetTool-StaticImport/compare/v2.3.2...v2.4.0
+
+
 ## [2.3.2](https://github.com/sator-imaging/DotnetTool-StaticImport/releases/tag/v2.3.2) (2026-12-15)
 
 
