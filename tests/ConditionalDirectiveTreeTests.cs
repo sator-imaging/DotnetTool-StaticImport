@@ -37,6 +37,8 @@ public class ConditionalDirectiveTreeTests
     [Test]
     public async Task SimpleCombo()
     {
+        IEnumerable<string>? diagnostics = null;
+
         await Assert
             .That(
                 ConditionalDirectiveTree
@@ -45,7 +47,7 @@ public class ConditionalDirectiveTreeTests
                         #if DEBUG
                         #endif
                         """,
-                        out _
+                        out diagnostics
                     )
                     .ToSymbolCombinations()
             )
@@ -56,6 +58,7 @@ public class ConditionalDirectiveTreeTests
                     new("DEBUG"),
                 }
             );
+        await Assert.That(diagnostics).IsNull();
 
         var empty = new List<string>();
 
@@ -106,8 +109,6 @@ public class ConditionalDirectiveTreeTests
             );
 
         await Assert.That(foobar).IsNull();
-
-        IEnumerable<string>? diagnostics = null;
 
         await Assert
             .That(() =>
