@@ -111,14 +111,19 @@ public static class ConditionalDirectiveTree
     /// <param name="diagnosticMessages">
     /// The diagnostic messages produced while parsing, or <see langword="null"/> if none were produced.
     /// </param>
+    /// <param name="filePath">The path of the source file.</param>
     /// <returns>The root node of the parsed conditional directive tree.</returns>
     /// <exception cref="FormatException">
     /// An <c>#if</c> or <c>#elif</c> condition evaluates to false without an identifier, or an
     /// <c>#elif</c> or <c>#endif</c> directive has no matching preceding <c>#if</c>.
     /// </exception>
-    public static Node Parse(string sourceCode, out IEnumerable<string>? diagnosticMessages)
+    public static Node Parse(
+        string sourceCode,
+        out IEnumerable<string>? diagnosticMessages,
+        string filePath = ""
+    )
     {
-        var tree = CSharpSyntaxTree.ParseText(sourceCode);
+        var tree = CSharpSyntaxTree.ParseText(sourceCode, path: filePath);
         var root = tree.GetRoot();
 
         var rootNode = new Node();
@@ -155,8 +160,12 @@ public static class ConditionalDirectiveTree
                     {
                         diagnostics ??= new();
 
+                        var linePosition = directiveStx.GetLocation().GetLineSpan();
+                        var line = linePosition.StartLinePosition;
+
                         diagnostics.Add(
-                            "Ignored a preprocessor directive that did not contain any symbols: "
+                            $"{linePosition.Path}({line.Line + 1},{line.Character + 1}): "
+                                + "Ignored a preprocessor directive that did not contain any symbols: "
                                 + directiveStx
                         );
                     }
