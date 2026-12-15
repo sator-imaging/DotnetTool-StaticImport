@@ -118,16 +118,7 @@ public static class ConditionalDirectiveTree
     /// </exception>
     public static Node Parse(string sourceCode, out IEnumerable<string>? diagnosticMessages)
     {
-        return Parse(sourceCode, out diagnosticMessages, filePath: "");
-    }
-
-    internal static Node Parse(
-        string sourceCode,
-        out IEnumerable<string>? diagnosticMessages,
-        string filePath
-    )
-    {
-        var tree = CSharpSyntaxTree.ParseText(sourceCode, path: filePath);
+        var tree = CSharpSyntaxTree.ParseText(sourceCode);
         var root = tree.GetRoot();
 
         var rootNode = new Node();
