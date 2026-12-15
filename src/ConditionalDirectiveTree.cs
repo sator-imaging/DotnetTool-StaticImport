@@ -186,7 +186,7 @@ public static class ConditionalDirectiveTree
 
                 if (nodeSymbols.Count == 0)
                 {
-                    Logger.Warning($"symbol not found: " + directiveStx);
+                    Logger.Debug($"[WARN] symbol not found: " + directiveStx);
                 }
 
                 parent.RawChildren.Add(node);
