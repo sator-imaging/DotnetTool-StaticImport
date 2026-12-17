@@ -73,8 +73,7 @@ internal class TypeMigrator : IContentTransformer
                 symbols.Count == 0
                     ? CSharpParseOptions.Default
                     : CSharpParseOptions.Default.WithPreprocessorSymbols(
-                        // Allow boxing
-                        symbols
+                        symbols.ToSymbolNames()
                     );
 
             var tree = CSharpSyntaxTree.ParseText(content, options);
@@ -82,8 +81,7 @@ internal class TypeMigrator : IContentTransformer
 
             Logger.Debug(
                 $"# {(symbols.Count == 0 ? "No Symbol" : "Symbols: " + string.Join(", ",
-                // Allow boxing
-                symbols))}"
+                symbols.ToSymbolNames()))}"
             );
 
             content = rewrite(root, namespaceRewriter, visibilityRewriter);
