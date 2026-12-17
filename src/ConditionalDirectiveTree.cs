@@ -232,13 +232,6 @@ public static class ConditionalDirectiveTree
             new(""), // NOTE: always insert an empty combo
         };
 
-        const int EstimatedSymbolCountPerCombo = 8;
-
-        int cacheCapacity = rootNode.RawSymbols.Count;
-        if (cacheCapacity < EstimatedSymbolCountPerCombo)
-        {
-            cacheCapacity = EstimatedSymbolCountPerCombo;
-        }
         visit(rootNode, combinations, cache_symbolList: new(capacity: 8));
 
         Debug.Assert(
