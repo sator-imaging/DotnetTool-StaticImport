@@ -4,6 +4,7 @@
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
+using System.Numerics;
 using System.Runtime.InteropServices;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
@@ -326,17 +327,18 @@ public static class ConditionalDirectiveTree
             // NOTE: exclude 0 because empty combo is added already
             for (int comboIndex = 1; comboIndex < totalComboCount; comboIndex++)
             {
-                var combo = new List<string>(capacity: symbolsLength);
+                var combo = new string[BitOperations.PopCount((uint)comboIndex)];
+                int comboOffset = 0;
 
                 for (int bitIndex = 0; bitIndex < symbolsCache.Length; bitIndex++)
                 {
                     if (((comboIndex >> bitIndex) & 1) != 0)
                     {
-                        combo.Add(symbolsCache[bitIndex]);
+                        combo[comboOffset++] = symbolsCache[bitIndex];
                     }
                 }
 
-                Debug.Assert(combo.Count > 0);
+                Debug.Assert(combo.Length > 0);
 
                 combinations.Add(new(ref combo));
             }

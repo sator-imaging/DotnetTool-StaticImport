@@ -15,7 +15,7 @@ namespace SatorImaging.DotnetTool.StaticImport;
 [StructLayout(LayoutKind.Auto)]
 public readonly struct SymbolCombo : IEquatable<SymbolCombo>
 {
-    private readonly object? stringOrList;
+    private readonly object? stringOrArray;
     private readonly int hash;
 
     /// <inheritdoc/>
@@ -32,30 +32,30 @@ public readonly struct SymbolCombo : IEquatable<SymbolCombo>
         // keep empty state consistent with default ctor
         if (!string.IsNullOrWhiteSpace(symbol))
         {
-            stringOrList = symbol;
+            stringOrArray = symbol;
             hash = symbol.GetHashCode();
         }
     }
 
     /// <summary>
-    /// Creates a combination from a list of symbols.
+    /// Creates a combination from an array of symbols.
     /// </summary>
     /// <param name="symbols">
-    /// The symbols to include. An empty list or a single empty or whitespace value creates an empty
-    /// combination. When the list contains multiple values, each value must be non-empty and
-    /// non-whitespace; if retained, the list reference is set to <see langword="null"/>.
+    /// The symbols to include. An empty array or a single empty or whitespace value creates an empty
+    /// combination. When the array contains multiple values, each value must be non-empty and
+    /// non-whitespace; if retained, the array reference is set to <see langword="null"/>.
     /// </param>
     /// <exception cref="ArgumentException">
-    /// The list contains multiple values and at least one is empty or whitespace.
+    /// The array contains multiple values and at least one is empty or whitespace.
     /// </exception>
-    public SymbolCombo([DisallowNull, MaybeNull] ref List<string> symbols)
+    public SymbolCombo([DisallowNull, MaybeNull] ref string[] symbols)
     {
-        if (symbols.Count == 0)
+        if (symbols.Length == 0)
         {
             // keep empty state consistent with default ctor
         }
         else if (
-            symbols.Count == 1 /* why: take only first item to make single combos equal */
+            symbols.Length == 1 /* why: take only first item to make single combos equal */
         )
         {
             var first = symbols[0];
@@ -63,27 +63,27 @@ public readonly struct SymbolCombo : IEquatable<SymbolCombo>
             // keep empty state consistent with default ctor
             if (!string.IsNullOrWhiteSpace(first))
             {
-                stringOrList = first;
+                stringOrArray = first;
                 hash = first.GetHashCode();
             }
         }
         else
         {
-            stringOrList = symbols;
+            stringOrArray = symbols;
             hash = ComputeSymbolsHash(symbols);
 
             symbols = null; // don't allow keeping reference
         }
     }
 
-    private static int ComputeSymbolsHash(List<string> symbols)
+    private static int ComputeSymbolsHash(string[] symbols)
     {
         // NOTE: consider taking first, last and middle char from something like this: 'NET9_0_OR_GREATER'
         //       it will be N, R and R, the same with chars taking from 'NET8_0_OR_GREATER'.
         //       to make better hash, just do simple without tricks and then cache the result.
         int hash = 0;
 
-        for (int i = 0, count = symbols.Count; i < count; i++)
+        for (int i = 0, count = symbols.Length; i < count; i++)
         {
             var symbol = symbols[i];
 
@@ -112,24 +112,24 @@ public readonly struct SymbolCombo : IEquatable<SymbolCombo>
     /// </summary>
     public bool Equals(SymbolCombo other)
     {
-        if (this.stringOrList is not List<string> left || other.stringOrList is not List<string> right)
+        if (this.stringOrArray is not string[] left || other.stringOrArray is not string[] right)
         {
-            return this.stringOrList is string x && other.stringOrList is string y
+            return this.stringOrArray is string x && other.stringOrArray is string y
                 ? x == y
-                : this.stringOrList is null && other.stringOrList is null;
+                : this.stringOrArray is null && other.stringOrArray is null;
         }
         else
         {
-            if (left.Count != right.Count)
+            if (left.Length != right.Length)
             {
                 return false;
             }
 
-            for (int i = 0, count = left.Count; i < count; i++)
+            for (int i = 0, count = left.Length; i < count; i++)
             {
                 var item = left[i];
 
-                if (!right.Contains(item))
+                if (Array.IndexOf(right, item) < 0)
                 {
                     return false;
                 }
@@ -143,8 +143,8 @@ public readonly struct SymbolCombo : IEquatable<SymbolCombo>
     /// Gets the number of symbols in this combination.
     /// </summary>
     public int Count =>
-        stringOrList is List<string> list ? list.Count
-        : stringOrList is string ? 1
+        stringOrArray is string[] array ? array.Length
+        : stringOrArray is string ? 1
         : 0;
 
     /// <summary>
@@ -152,17 +152,17 @@ public readonly struct SymbolCombo : IEquatable<SymbolCombo>
     /// </summary>
     public IEnumerable<string> ToSymbolNames()
     {
-        if (stringOrList is List<string> list)
+        if (stringOrArray is string[] array)
         {
-            return list;
+            return array;
         }
         else
         {
-            var key = stringOrList is string str ? str : string.Empty;
+            var key = stringOrArray is string str ? str : string.Empty;
 
             if (!cache_singleOrEmptyCombo.TryGetValue(key, out var cache))
             {
-                cache = key.Length != 0 ? new(capacity: 1) { key } : new();
+                cache = key.Length != 0 ? new[] { key } : Array.Empty<string>();
 
                 cache_singleOrEmptyCombo.AddOrUpdate(key, cache);
             }
@@ -171,5 +171,5 @@ public readonly struct SymbolCombo : IEquatable<SymbolCombo>
         }
     }
 
-    private static readonly ConditionalWeakTable<string, List<string>> cache_singleOrEmptyCombo = new();
+    private static readonly ConditionalWeakTable<string, string[]> cache_singleOrEmptyCombo = new();
 }

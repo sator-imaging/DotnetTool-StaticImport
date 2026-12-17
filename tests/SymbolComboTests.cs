@@ -10,29 +10,29 @@ public class SymbolComboTests
     [Test]
     public async Task SymbolCombo_Equality()
     {
-        var fooOnlyList = new List<string>() { "FOO" };
+        var fooOnlyArray = new[] { "FOO" };
 
-        await Assert.That(new SymbolCombo("FOO")).IsEqualTo(new SymbolCombo(ref fooOnlyList));
-        await Assert.That(fooOnlyList).IsNotNull();
+        await Assert.That(new SymbolCombo("FOO")).IsEqualTo(new SymbolCombo(ref fooOnlyArray));
+        await Assert.That(fooOnlyArray).IsNotNull();
 
-        var empty = new List<string>();
-        var emptyStringList = new List<string>() { "   " };
+        var empty = Array.Empty<string>();
+        var emptyStringArray = new[] { "   " };
 
         var defaultValue = default(SymbolCombo);
         var defaultCtor = new SymbolCombo();
         var fromEmptyString = new SymbolCombo("");
         var fromWhiteSpaceString = new SymbolCombo("   ");
-        var fromEmptyList = new SymbolCombo(ref empty);
-        var fromEmptyStringList = new SymbolCombo(ref emptyStringList);
+        var fromEmptyArray = new SymbolCombo(ref empty);
+        var fromEmptyStringArray = new SymbolCombo(ref emptyStringArray);
 
         await Assert.That(defaultValue).IsEqualTo(defaultValue);
         await Assert.That(defaultValue).IsEqualTo(defaultCtor);
         await Assert.That(defaultValue).IsEqualTo(fromEmptyString);
         await Assert.That(defaultValue).IsEqualTo(fromWhiteSpaceString);
-        await Assert.That(defaultValue).IsEqualTo(fromEmptyList);
-        await Assert.That(defaultValue).IsEqualTo(fromEmptyStringList);
+        await Assert.That(defaultValue).IsEqualTo(fromEmptyArray);
+        await Assert.That(defaultValue).IsEqualTo(fromEmptyStringArray);
 
         await Assert.That(empty).IsNotNull();
-        await Assert.That(emptyStringList).IsNotNull();
+        await Assert.That(emptyStringArray).IsNotNull();
     }
 }
