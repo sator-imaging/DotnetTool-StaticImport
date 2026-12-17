@@ -11,7 +11,7 @@ public class ConditionalDirectiveTreeTests
     public async Task CreateNodeTest()
     {
         string[] symbols = ["FOO", "BAR"];
-        var fooAndBar = new List<string>() { "FOO", "BAR" };
+        var fooAndBar = new[] { "FOO", "BAR" };
 
         var rootNode = ConditionalDirectiveTree.CreateNode(symbols);
 
@@ -60,7 +60,7 @@ public class ConditionalDirectiveTreeTests
             );
         await Assert.That(diagnostics).IsNull();
 
-        var empty = new List<string>();
+        var empty = Array.Empty<string>();
 
         await Assert
             .That(
@@ -82,7 +82,7 @@ public class ConditionalDirectiveTreeTests
 
         await Assert.That(empty).IsNotNull();
 
-        var foobar = new List<string>(["FOO", "BAR"]);
+        var foobar = new[] { "FOO", "BAR" };
 
         await Assert
             .That(
