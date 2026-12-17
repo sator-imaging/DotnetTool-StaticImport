@@ -1,5 +1,14 @@
 # Changelog
 
+## [2.4.3](https://github.com/sator-imaging/DotnetTool-StaticImport/releases/tag/v2.4.3) (2026-12-17)
+
+### 📣 Breaking Changes ⚠
+* feat!: Remove `IEnumerable` from `SymbolCombo` by [@sator-imaging](https://github.com/sator-imaging) in [#67](https://github.com/sator-imaging/DotnetTool-StaticImport/pull/67)
+
+
+**Full Changelog**: https://github.com/sator-imaging/DotnetTool-StaticImport/compare/v2.4.2...v2.4.3
+
+
 ## [2.4.2](https://github.com/sator-imaging/DotnetTool-StaticImport/releases/tag/v2.4.2) (2026-12-15)
 
 ### 🚀 Features
