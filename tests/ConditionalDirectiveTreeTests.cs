@@ -280,7 +280,7 @@ public class ConditionalDirectiveTreeTests
 
         foreach (
             var combo in combinations
-                .Select(static x => x.Order().ThenByDescending(static y => y.Length))
+                .Select(static x => x.ToSymbolNames().Order().ThenByDescending(static y => y.Length))
                 .OrderBy(static x => x.FirstOrDefault())
         )
         {

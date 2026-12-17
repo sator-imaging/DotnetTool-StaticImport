@@ -2,7 +2,6 @@
 // https://github.com/sator-imaging/DotnetTool-StaticImport
 
 using System;
-using System.Collections;
 using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
 using System.Runtime.CompilerServices;
@@ -14,7 +13,7 @@ namespace SatorImaging.DotnetTool.StaticImport;
 /// Represents a combination of preprocessor symbols.
 /// </summary>
 [StructLayout(LayoutKind.Auto)]
-public readonly struct SymbolCombo : IEquatable<SymbolCombo>, IEnumerable<string>
+public readonly struct SymbolCombo : IEquatable<SymbolCombo>
 {
     private readonly object? stringOrList;
     private readonly int hash;
@@ -148,43 +147,10 @@ public readonly struct SymbolCombo : IEquatable<SymbolCombo>, IEnumerable<string
         : stringOrList is string ? 1
         : 0;
 
-    IEnumerator<string> IEnumerable<string>.GetEnumerator()
-    {
-        // Allow boxing
-        return GetEnumerator();
-    }
-
-    IEnumerator IEnumerable.GetEnumerator()
-    {
-        // Don't dispose
-        IEnumerator boxed =
-            // Allow boxing
-            this.GetEnumerator();
-
-        return boxed;
-    }
-
-    /// <summary>
-    /// Returns an enumerator over the symbols in this combination.
-    /// </summary>
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public List<string>.Enumerator GetEnumerator()
-    {
-        return ToListInternal().GetEnumerator();
-    }
-
     /// <summary>
     /// Returns symbol names.
     /// </summary>
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public IEnumerable<string> ToSymbolNames()
-    {
-        return ToListInternal();
-    }
-
-    private static readonly ConditionalWeakTable<string, List<string>> cache_singleOrEmptyCombo = new();
-
-    private List<string> ToListInternal()
     {
         if (stringOrList is List<string> list)
         {
@@ -204,4 +170,6 @@ public readonly struct SymbolCombo : IEquatable<SymbolCombo>, IEnumerable<string
             return cache;
         }
     }
+
+    private static readonly ConditionalWeakTable<string, List<string>> cache_singleOrEmptyCombo = new();
 }
