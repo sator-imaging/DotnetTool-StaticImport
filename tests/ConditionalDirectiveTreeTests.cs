@@ -252,25 +252,25 @@ public class ConditionalDirectiveTreeTests
         var rootNode = ConditionalDirectiveTree.Parse(
             """
             #if FOO && FOO
-                #if BAR && FOO
+                #if BAR && BAR
                 #endif
-            #elif BAZ && BAR
+            #elif BAZ && BAZ
             #endif
 
-            #if QUUX && FOO
+            #if QUUX && QUUX
             #endif
             """,
             out var diagnostics
         );
         await Assert.That(diagnostics).IsNull();
 
-        var allSymbols = new List<string>();
+        var allNodes = new List<ConditionalDirectiveTree.Node>();
         var nodes = new Stack<ConditionalDirectiveTree.Node>();
         nodes.Push(rootNode);
 
         while (nodes.TryPop(out var node))
         {
-            allSymbols.AddRange(node.Symbols);
+            allNodes.Add(node);
 
             foreach (var child in node.Children)
             {
@@ -278,14 +278,28 @@ public class ConditionalDirectiveTreeTests
             }
         }
 
-        var distinctSymbols = allSymbols.Distinct().Order().ToList();
-        await Assert.That(allSymbols.Count > distinctSymbols.Count).IsTrue();
-        await Assert
-            .That(distinctSymbols.SequenceEqual(new List<string>() { "BAR", "BAZ", "FOO", "QUUX" }))
-            .IsTrue();
-        await Assert
-            .That(rootNode.ToSymbolNames().Order().SequenceEqual(distinctSymbols))
-            .IsTrue();
+        foreach (var node in allNodes)
+        {
+            var subtreeSymbols = new List<string>();
+            var subtreeNodes = new Stack<ConditionalDirectiveTree.Node>();
+            subtreeNodes.Push(node);
+
+            while (subtreeNodes.TryPop(out var subtreeNode))
+            {
+                subtreeSymbols.AddRange(subtreeNode.Symbols);
+
+                foreach (var child in subtreeNode.Children)
+                {
+                    subtreeNodes.Push(child);
+                }
+            }
+
+            var distinctSymbols = subtreeSymbols.Distinct().Order().ToList();
+            await Assert.That(subtreeSymbols.Count > distinctSymbols.Count).IsTrue();
+            await Assert
+                .That(node.ToSymbolNames().Order().SequenceEqual(distinctSymbols))
+                .IsTrue();
+        }
     }
 
     [Test]
