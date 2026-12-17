@@ -247,6 +247,18 @@ public class ConditionalDirectiveTreeTests
     }
 
     [Test]
+    public async Task ToSymbolNamesDoesNotReturnDuplicatesTest()
+    {
+        var rootNode = ConditionalDirectiveTree.Parse("#if FOO && FOO\n#endif", out var diagnostics);
+        await Assert.That(diagnostics).IsNull();
+
+        var conditionNode = rootNode.Children.Single();
+        await Assert.That(conditionNode.Symbols.SequenceEqual(["FOO"])).IsTrue();
+        await Assert.That(rootNode.ToSymbolNames().SequenceEqual(["FOO"])).IsTrue();
+        await Assert.That(conditionNode.ToSymbolNames().SequenceEqual(["FOO"])).IsTrue();
+    }
+
+    [Test]
     public async Task ParseComplexDirectiveTreeTest()
     {
         // Resolve the test source relative to the test assembly's output directory.
