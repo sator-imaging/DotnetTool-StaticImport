@@ -182,7 +182,10 @@ public static class ConditionalDirectiveTree
                 {
                     if (syntax is IdentifierNameSyntax identifier)
                     {
-                        nodeSymbols.Add(identifier.Identifier.ValueText);
+                        if (!nodeSymbols.Contains(identifier.Identifier.ValueText))
+                        {
+                            nodeSymbols.Add(identifier.Identifier.ValueText);
+                        }
                     }
                 }
 
