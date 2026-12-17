@@ -72,6 +72,7 @@ public static class ConditionalDirectiveTree
         {
             var set = new HashSet<string>(capacity: 64);
 
+            var set = new HashSet<string>(capacity: 32);
             var stack = new Stack<Node>(capacity: 16);
 
             stack.Push(this);
@@ -241,7 +242,7 @@ public static class ConditionalDirectiveTree
             cacheCapacity = EstimatedSymbolCountPerCombo;
         }
 
-        visit(rootNode, combinations, cache_symbolList: new(capacity: cacheCapacity));
+        visit(rootNode, combinations, cache_symbolList: new(capacity: 8));
 
         Debug.Assert(
             System.Linq.Enumerable.Count(combinations, static x => x.Count == 0) == 1 /* Why: empty combo must be 1 */
