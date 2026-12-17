@@ -239,7 +239,6 @@ public static class ConditionalDirectiveTree
         {
             cacheCapacity = EstimatedSymbolCountPerCombo;
         }
-
         visit(rootNode, combinations, cache_symbolList: new(capacity: 8));
 
         Debug.Assert(
