@@ -70,8 +70,6 @@ public static class ConditionalDirectiveTree
         /// </summary>
         public HashSet<string> ToSymbolNames()
         {
-            var set = new HashSet<string>(capacity: 64);
-
             var set = new HashSet<string>(capacity: 32);
             var stack = new Stack<Node>(capacity: 16);
 
