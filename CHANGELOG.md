@@ -1,5 +1,16 @@
 # Changelog
 
+## [2.4.4](https://github.com/sator-imaging/DotnetTool-StaticImport/releases/tag/v2.4.4) (2026-12-17)
+
+### 🚀 Features
+* feat(Feature): use arrays for symbol combinations by [@sator-imaging](https://github.com/sator-imaging) in [#70](https://github.com/sator-imaging/DotnetTool-StaticImport/pull/70)
+### ✨ Bug Fixes
+* fix: remove repeated directive symbols by [@sator-imaging](https://github.com/sator-imaging) in [#69](https://github.com/sator-imaging/DotnetTool-StaticImport/pull/69)
+
+
+**Full Changelog**: https://github.com/sator-imaging/DotnetTool-StaticImport/compare/v2.4.3...v2.4.4
+
+
 ## [2.4.3](https://github.com/sator-imaging/DotnetTool-StaticImport/releases/tag/v2.4.3) (2026-12-17)
 
 ### 📣 Breaking Changes ⚠
