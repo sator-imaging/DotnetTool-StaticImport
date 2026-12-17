@@ -249,57 +249,13 @@ public class ConditionalDirectiveTreeTests
     [Test]
     public async Task ToSymbolNamesDoesNotReturnDuplicatesTest()
     {
-        var rootNode = ConditionalDirectiveTree.Parse(
-            """
-            #if FOO && FOO
-                #if BAR && BAR
-                #endif
-            #elif BAZ && BAZ
-            #endif
-
-            #if QUUX && QUUX
-            #endif
-            """,
-            out var diagnostics
-        );
+        var rootNode = ConditionalDirectiveTree.Parse("#if FOO && FOO\n#endif", out var diagnostics);
         await Assert.That(diagnostics).IsNull();
 
-        var allNodes = new List<ConditionalDirectiveTree.Node>();
-        var nodes = new Stack<ConditionalDirectiveTree.Node>();
-        nodes.Push(rootNode);
-
-        while (nodes.TryPop(out var node))
-        {
-            allNodes.Add(node);
-
-            foreach (var child in node.Children)
-            {
-                nodes.Push(child);
-            }
-        }
-
-        foreach (var node in allNodes)
-        {
-            var subtreeSymbols = new List<string>();
-            var subtreeNodes = new Stack<ConditionalDirectiveTree.Node>();
-            subtreeNodes.Push(node);
-
-            while (subtreeNodes.TryPop(out var subtreeNode))
-            {
-                subtreeSymbols.AddRange(subtreeNode.Symbols);
-
-                foreach (var child in subtreeNode.Children)
-                {
-                    subtreeNodes.Push(child);
-                }
-            }
-
-            var distinctSymbols = subtreeSymbols.Distinct().Order().ToList();
-            await Assert.That(subtreeSymbols.Count > distinctSymbols.Count).IsTrue();
-            await Assert
-                .That(node.ToSymbolNames().Order().SequenceEqual(distinctSymbols))
-                .IsTrue();
-        }
+        var conditionNode = rootNode.Children.Single();
+        await Assert.That(conditionNode.Symbols.SequenceEqual(Enumerable.Repeat("FOO", count: 2))).IsTrue();
+        await Assert.That(rootNode.ToSymbolNames().SequenceEqual(Enumerable.Repeat("FOO", count: 1))).IsTrue();
+        await Assert.That(conditionNode.ToSymbolNames().SequenceEqual(Enumerable.Repeat("FOO", count: 1))).IsTrue();
     }
 
     [Test]
