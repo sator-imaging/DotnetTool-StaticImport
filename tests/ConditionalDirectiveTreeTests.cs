@@ -249,11 +249,43 @@ public class ConditionalDirectiveTreeTests
     [Test]
     public async Task ToSymbolNamesDoesNotReturnDuplicatesTest()
     {
-        var rootNode = ConditionalDirectiveTree.Parse("#if FOO && FOO\n#endif", out var diagnostics);
+        var rootNode = ConditionalDirectiveTree.Parse(
+            """
+            #if FOO && FOO
+                #if BAR && FOO
+                #endif
+            #elif BAZ && BAR
+            #endif
 
+            #if QUUX && FOO
+            #endif
+            """,
+            out var diagnostics
+        );
         await Assert.That(diagnostics).IsNull();
-        await Assert.That(rootNode.ToSymbolNames()).SetEquals(new HashSet<string>() { "FOO" });
-        await Assert.That(rootNode.ToSymbolNames().Count).IsEqualTo(1);
+
+        var allSymbols = new List<string>();
+        var nodes = new Stack<ConditionalDirectiveTree.Node>();
+        nodes.Push(rootNode);
+
+        while (nodes.TryPop(out var node))
+        {
+            allSymbols.AddRange(node.Symbols);
+
+            foreach (var child in node.Children)
+            {
+                nodes.Push(child);
+            }
+        }
+
+        var distinctSymbols = allSymbols.Distinct().Order().ToList();
+        await Assert.That(allSymbols.Count > distinctSymbols.Count).IsTrue();
+        await Assert
+            .That(distinctSymbols.SequenceEqual(new List<string>() { "BAR", "BAZ", "FOO", "QUUX" }))
+            .IsTrue();
+        await Assert
+            .That(rootNode.ToSymbolNames().Order().SequenceEqual(distinctSymbols))
+            .IsTrue();
     }
 
     [Test]
