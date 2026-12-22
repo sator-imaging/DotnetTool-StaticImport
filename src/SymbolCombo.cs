@@ -120,7 +120,8 @@ public readonly struct SymbolCombo : IEquatable<SymbolCombo>
         }
         else
         {
-            if (left.Length != right.Length)
+            if (left.hash != right.hash ||
+                left.Length != right.Length)
             {
                 return false;
             }
