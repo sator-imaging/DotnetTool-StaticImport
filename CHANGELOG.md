@@ -1,5 +1,14 @@
 # Changelog
 
+## [2.4.5](https://github.com/sator-imaging/DotnetTool-StaticImport/releases/tag/v2.4.5) (2026-12-22)
+
+### 🚀 Features
+* perf: equality by [@sator-imaging](https://github.com/sator-imaging) in [#72](https://github.com/sator-imaging/DotnetTool-StaticImport/pull/72)
+
+
+**Full Changelog**: https://github.com/sator-imaging/DotnetTool-StaticImport/compare/v2.4.4...v2.4.5
+
+
 ## [2.4.4](https://github.com/sator-imaging/DotnetTool-StaticImport/releases/tag/v2.4.4) (2026-12-17)
 
 ### 🚀 Features

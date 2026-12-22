@@ -1,7 +1,7 @@
 <Project>
 
   <PropertyGroup Label="NuGetSettings">
-    <NuGetPackageVersion>2.4.4</NuGetPackageVersion>
+    <NuGetPackageVersion>2.4.5</NuGetPackageVersion>
     <ToolCommandName>static-import</ToolCommandName>
     <NuGetPackageID>$(MSBuildProjectName)</NuGetPackageID>
     <NuGetPackageID Condition=" '$(PackAsCommandName)' == '' ">$(ToolCommandName)</NuGetPackageID>
