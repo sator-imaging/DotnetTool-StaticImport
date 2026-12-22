@@ -112,6 +112,11 @@ public readonly struct SymbolCombo : IEquatable<SymbolCombo>
     /// </summary>
     public bool Equals(SymbolCombo other)
     {
+        if (this.hash != other.hash)
+        {
+            return false;
+        }
+
         if (this.stringOrArray is not string[] left || other.stringOrArray is not string[] right)
         {
             return this.stringOrArray is string x && other.stringOrArray is string y
