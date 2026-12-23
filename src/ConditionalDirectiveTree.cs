@@ -330,6 +330,7 @@ public static class ConditionalDirectiveTree
                 }
 
                 Debug.Assert(combo.Length > 0);
+                Debug.Assert(combo.Length == comboOffset);
 
                 combinations.Add(new(ref combo));
             }
